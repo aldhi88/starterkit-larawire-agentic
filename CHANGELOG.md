@@ -5,6 +5,13 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-11-28
+
+### Fixed
+
+- Expose the selected role in the filter button’s accessible name and associate
+  the button with its native popover on the Users and Roles tables in every theme.
+
 ## [1.15.0] - 2026-11-28
 
 ### Changed

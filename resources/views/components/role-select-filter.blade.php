@@ -1,7 +1,7 @@
 @php
     $adapter = new (\Aldhi88\StarterKit\Support\Starter\StarterTheme::powerGridTheme());
 @endphp
-<div x-data="{
+<div x-id="['role-filter-panel']" x-data="{
     field: @js($field), open: false, query: '', options: [], page: 0,
     more: false, loading: false, failed: false, revision: 0, timer: null,
     get selected() { return this.$wire.$get('filters.select.' + this.field) || ''; },
@@ -37,10 +37,7 @@
     show() {
         this.query = '';
         this.reset();
-        this.$refs.panel.showPopover();
-        this.open = true;
         this.position();
-        this.$refs.search.focus();
         this.load();
     },
     position() {
@@ -62,11 +59,11 @@
     destroy() { clearTimeout(this.timer); }
 }" @resize.window="position()" @scroll.window.capture="position()">
     <button type="button" class="{{ $adapter->filterSelect()['select'] }} starter-role-filter-trigger"
-        x-ref="trigger" aria-label="Filter role" :aria-expanded="open"
-        @click="open ? $refs.panel.hidePopover() : show()" x-text="selected || 'Semua role'">Semua role</button>
-    <div popover="auto" x-ref="panel" class="starter-role-filter-panel"
-        @toggle="open = $event.newState === 'open'; if (!open) { clearTimeout(timer); revision++; }">
-        <input type="search" class="{{ $adapter->filterInputText()['input'] }}" x-ref="search"
+        x-ref="trigger" :aria-label="'Filter role, ' + (selected || 'Semua role')" :aria-expanded="open"
+        :popovertarget="$id('role-filter-panel')" x-text="selected || 'Semua role'">Semua role</button>
+    <div popover="auto" :id="$id('role-filter-panel')" x-ref="panel" class="starter-role-filter-panel"
+        @beforetoggle="open = $event.newState === 'open'; if (open) show(); else { clearTimeout(timer); revision++; }">
+        <input autofocus type="search" class="{{ $adapter->filterInputText()['input'] }}" x-ref="search"
             :value="query" @input="search($event.target.value)" aria-label="Cari role" placeholder="Cari role…">
         <div class="starter-role-filter-options">
             <button type="button" @click="choose('')">Semua role</button>
