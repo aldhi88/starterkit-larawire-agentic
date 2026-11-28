@@ -355,7 +355,7 @@ window.StarterTemplate = Object.assign(window.StarterTemplate || {}, {
             return false;
         }
 
-        if (calls.every((call) => call?.metadata?.type === 'poll')) {
+        if (calls.every((call) => call?.metadata?.type === 'poll' || call?.method === 'roleFilterOptions')) {
             return true;
         }
 

@@ -5,6 +5,16 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-11-28
+
+### Changed
+
+- Choose an exact role from a searchable dropdown in the Settings role and
+  user tables across all three themes. Opening the dropdown loads up to 20
+  names. Search and “Tampilkan lagi” fetch further results from the server.
+- The two tables start with fresh filter and sort preferences on upgrade so
+  an old text filter cannot silently narrow the new selection.
+
 ## [1.14.1] - 2026-11-28
 
 ### Fixed

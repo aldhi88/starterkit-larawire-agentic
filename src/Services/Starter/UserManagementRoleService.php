@@ -56,6 +56,24 @@ class UserManagementRoleService
             ->get(['starter_client_roles.id', 'starter_client_roles.name']);
     }
 
+    /** @return array{options: list<string>, hasMore: bool} */
+    public function filterPage(ClientLogin $login, string $search, int $page, string $archiveStatus = 'active'): array
+    {
+        $search = str($search)->trim()->limit(100, '')->toString();
+        $page = max(1, min($page, intdiv(PHP_INT_MAX, 20)));
+
+        $query = $this->tableQuery($login, $archiveStatus)
+            ->select('starter_client_roles.name')->distinct()->reorder('starter_client_roles.name');
+
+        if ($search !== '') {
+            $query->where('starter_client_roles.name', 'like', '%'.$search.'%');
+        }
+
+        $names = $query->offset(($page - 1) * 20)->limit(21)->pluck('starter_client_roles.name');
+
+        return ['options' => $names->take(20)->values()->all(), 'hasMore' => $names->count() > 20];
+    }
+
     /** @param list<int> $ids */
     public function archiveRoles(ClientLogin $login, array $ids): int
     {

@@ -81,12 +81,14 @@ use Aldhi88\StarterKit\Services\Starter\UserManagementUserService;
 use Aldhi88\StarterKit\Support\Starter\StarterInternalRunContext;
 use Aldhi88\StarterKit\Support\Starter\StarterPaths;
 use Aldhi88\StarterKit\Support\Starter\StarterTheme;
+use Aldhi88\StarterKit\View\Components\Starter\RoleSelectFilter;
 use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
 use Dedoc\Scramble\Scramble;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
@@ -109,6 +111,7 @@ class StarterServiceProvider extends ServiceProvider
         $this->configurePowerGrid();
         $this->configureEmbeddedApplication();
         $this->registerViewPaths();
+        Blade::component(RoleSelectFilter::class, 'starter-role-select-filter');
         $this->prepareApiDocumentation();
 
         $this->app->bind(AppInterface::class, AppRepository::class);

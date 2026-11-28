@@ -10,6 +10,7 @@ use Aldhi88\StarterKit\Support\Starter\StarterTheme;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Renderless;
 use PowerComponents\LivewirePowerGrid\Column;
 use PowerComponents\LivewirePowerGrid\Facades\Filter;
 use PowerComponents\LivewirePowerGrid\Facades\PowerGrid;
@@ -42,7 +43,7 @@ class RolesTable extends PowerGridComponent
     public function setUp(): array
     {
         $this->showCheckBox();
-        $this->persist(['filters', 'sorting']);
+        $this->persist(['filters', 'sorting'], 'role-picker');
 
         return [
             PowerGrid::header()->includeViewOnTop('starter.user-management.powergrid.roles-toolbar'),
@@ -81,7 +82,8 @@ class RolesTable extends PowerGridComponent
     public function filters(): array
     {
         return [
-            Filter::inputText('name')->operators(['contains']),
+            Filter::select('name')->dataSource([])->optionValue('value')->optionLabel('label')
+                ->component('starter-role-select-filter'),
             Filter::inputText('code')->operators(['contains']),
             Filter::inputText('desc')->operators(['contains']),
             Filter::number('client_logins_count')->placeholder('Min', 'Max')
@@ -96,6 +98,19 @@ class RolesTable extends PowerGridComponent
     public function actionsFromView(ClientRole $row): View
     {
         return view(StarterTheme::viewName('starter.user-management.powergrid.roles-row-actions'), ['row' => $row, 'canManage' => $row->canBeManagedBy($this->login()->role)]);
+    }
+
+    /** @return array{options: list<string>, hasMore: bool} */
+    #[Renderless]
+    public function roleFilterOptions(string $search = '', int $page = 1): array
+    {
+        return $this->roles->filterPage($this->login(), $search, $page, $this->archiveStatus);
+    }
+
+    public function chooseRoleFilter(string $name): void
+    {
+        $this->filters['select']['name'] = $name;
+        $this->filterSelect('name', 'Role');
     }
 
     public function prepareBulkAction(string $action): void

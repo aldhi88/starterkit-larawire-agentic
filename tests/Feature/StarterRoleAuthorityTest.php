@@ -124,3 +124,18 @@ it('limits assignable roles without exposing the Superuser or roles beyond the a
     ClientRole::create(['code' => 'superuser', 'name' => 'Superuser', 'is_system' => true]);
     expect(app(ClientRoleInterface::class)->allAssignableForViewer($this->manager)->pluck('code')->all())->toBe(['manager']);
 });
+
+it('pages searchable role options and respects archived and system role visibility', function (): void {
+    $service = app(UserManagementRoleService::class);
+    foreach (range(1, 23) as $index) {
+        ClientRole::create(['code' => "filter-$index", 'name' => sprintf('Filter %02d', $index)]);
+    }
+    ClientRole::create(['code' => 'hidden', 'name' => 'Filter hidden', 'is_system' => true]);
+    ClientRole::create(['code' => 'archived', 'name' => 'Filter archived'])->delete();
+
+    $first = $service->filterPage($this->manager, 'Filter', 1);
+    expect($first['options'])->toHaveCount(20)->and($first['hasMore'])->toBeTrue()
+        ->and($service->filterPage($this->manager, 'Filter', 2))->toBe(['options' => ['Filter 21', 'Filter 22', 'Filter 23'], 'hasMore' => false])
+        ->and($service->filterPage($this->manager, 'archived', 1, 'archived')['options'])->toBe(['Filter archived'])
+        ->and($service->filterPage($this->manager, 'hidden', 1, 'all')['options'])->toBe([]);
+});

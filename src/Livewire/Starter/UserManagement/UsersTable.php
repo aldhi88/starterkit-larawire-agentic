@@ -4,11 +4,13 @@ namespace Aldhi88\StarterKit\Livewire\Starter\UserManagement;
 
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
 use Aldhi88\StarterKit\Services\Starter\AuthenticatedLoginService;
+use Aldhi88\StarterKit\Services\Starter\UserManagementRoleService;
 use Aldhi88\StarterKit\Services\Starter\UserManagementUserService;
 use Aldhi88\StarterKit\Support\Starter\StarterTheme;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Renderless;
 use PowerComponents\LivewirePowerGrid\Column;
 use PowerComponents\LivewirePowerGrid\Facades\Filter;
 use PowerComponents\LivewirePowerGrid\Facades\PowerGrid;
@@ -30,18 +32,21 @@ class UsersTable extends PowerGridComponent
 
     private UserManagementUserService $users;
 
+    private UserManagementRoleService $roles;
+
     private AuthenticatedLoginService $authenticatedLogins;
 
-    public function boot(UserManagementUserService $users, AuthenticatedLoginService $authenticatedLogins): void
+    public function boot(UserManagementUserService $users, UserManagementRoleService $roles, AuthenticatedLoginService $authenticatedLogins): void
     {
         $this->users = $users;
+        $this->roles = $roles;
         $this->authenticatedLogins = $authenticatedLogins;
     }
 
     public function setUp(): array
     {
         $this->showCheckBox();
-        $this->persist(['filters', 'sorting']);
+        $this->persist(['filters', 'sorting'], 'role-picker');
 
         return [
             PowerGrid::header()->includeViewOnTop('starter.user-management.powergrid.users-toolbar'),
@@ -93,7 +98,8 @@ class UsersTable extends PowerGridComponent
             Filter::inputText('name', 'starter_client_logins.name')->operators(['contains']),
             Filter::inputText('username', 'starter_client_logins.username')->operators(['contains']),
             Filter::inputText('email', 'starter_client_logins.email')->operators(['contains']),
-            Filter::inputText('role_name', 'list_role.name')->operators(['contains']),
+            Filter::select('role_name', 'list_role.name')->dataSource([])->optionValue('value')->optionLabel('label')
+                ->component('starter-role-select-filter'),
             Filter::select('status_label', 'starter_client_logins.status')->dataSource([
                 ['value' => 'active', 'label' => 'Aktif'],
                 ['value' => 'inactive', 'label' => 'Nonaktif'],
@@ -106,6 +112,19 @@ class UsersTable extends PowerGridComponent
     public function actionsFromView(ClientLogin $row): View
     {
         return view(StarterTheme::viewName('starter.user-management.powergrid.users-row-actions'), ['row' => $row, 'canManage' => $row->role->canBeManagedBy($this->login()->role)]);
+    }
+
+    /** @return array{options: list<string>, hasMore: bool} */
+    #[Renderless]
+    public function roleFilterOptions(string $search = '', int $page = 1): array
+    {
+        return $this->roles->filterPage($this->login(), $search, $page, 'all');
+    }
+
+    public function chooseRoleFilter(string $name): void
+    {
+        data_set($this->filters, 'select.list_role.name', $name);
+        $this->filterSelect('list_role.name', 'Role');
     }
 
     public function prepareBulkAction(string $action): void
