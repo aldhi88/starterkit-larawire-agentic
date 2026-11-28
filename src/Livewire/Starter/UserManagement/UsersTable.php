@@ -3,7 +3,6 @@
 namespace Aldhi88\StarterKit\Livewire\Starter\UserManagement;
 
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
-use Aldhi88\StarterKit\Models\Starter\ClientRole;
 use Aldhi88\StarterKit\Services\Starter\AuthenticatedLoginService;
 use Aldhi88\StarterKit\Services\Starter\UserManagementUserService;
 use Aldhi88\StarterKit\Support\Starter\StarterTheme;
@@ -94,10 +93,7 @@ class UsersTable extends PowerGridComponent
             Filter::inputText('name', 'starter_client_logins.name')->operators(['contains']),
             Filter::inputText('username', 'starter_client_logins.username')->operators(['contains']),
             Filter::inputText('email', 'starter_client_logins.email')->operators(['contains']),
-            Filter::select('role_name', 'list_role.name')->dataSource(
-                $this->users->roles($this->login())
-                    ->map(fn (ClientRole $role): array => ['value' => $role->name, 'label' => $role->name]),
-            )->optionValue('value')->optionLabel('label'),
+            Filter::inputText('role_name', 'list_role.name')->operators(['contains']),
             Filter::select('status_label', 'starter_client_logins.status')->dataSource([
                 ['value' => 'active', 'label' => 'Aktif'],
                 ['value' => 'inactive', 'label' => 'Nonaktif'],

@@ -5,6 +5,15 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-11-28
+
+### Fixed
+
+- Search the Role columns in Settings role and user tables by typing, with
+  server-side filtering instead of loading every role into a select menu.
+- Refresh locked Symfony and related dependencies to resolve security advisories
+  found during release verification.
+
 ## [1.14.0] - 2026-11-18
 
 ### Added
