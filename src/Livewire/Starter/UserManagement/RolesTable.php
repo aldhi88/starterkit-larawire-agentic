@@ -71,7 +71,8 @@ class RolesTable extends PowerGridComponent
             Column::action('Aksi'),
             Column::make('Role', 'name')->searchable()->sortable(),
             Column::make('Kode', 'code')->searchable()->sortable(),
-            Column::make('Deskripsi', 'desc')->searchable()->sortable(),
+            Column::make('Deskripsi', 'desc')->searchable()->sortable()
+                ->bodyAttribute('starter-role-description'),
             Column::make('User', 'client_logins_count')->sortable(),
             Column::make('Modul', 'mods_count')->sortable(),
             Column::make('Pengaturan', 'settings_label', 'can_manage_settings')->sortable(),

@@ -283,6 +283,13 @@ body.starter-is-navigating:has([data-cms-content-page]) .starter-navigate-progre
 .starter-brand-crop-canvas[width="256"] { inline-size: min(100%, 15rem); justify-self: center; }
 .starter-brand-crop-fit { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .25rem; }
 
+td.starter-role-description > span {
+    display: block;
+    inline-size: clamp(16rem, 30vw, 32rem);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 th.starter-log-summary-column,
 td.starter-log-summary-column {
     width: clamp(14rem, 24vw, 22rem);

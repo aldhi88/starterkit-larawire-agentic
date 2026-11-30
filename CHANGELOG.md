@@ -5,6 +5,13 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.15.2] - 2026-11-30
+
+### Fixed
+
+- Wrap long descriptions, including unbroken words, in the Settings role table
+  across DashCode, Tabler, and Vuexy.
+
 ## [1.15.1] - 2026-11-28
 
 ### Fixed
