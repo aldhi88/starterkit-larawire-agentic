@@ -1,6 +1,7 @@
 <?php
 
 use Aldhi88\StarterKit\Contracts\Starter\AppModInterface;
+use Aldhi88\StarterKit\Contracts\Starter\AppModSettingsInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientLoginInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientRoleInterface;
 use Aldhi88\StarterKit\Http\Middleware\Starter\StarterAdmin;
@@ -35,6 +36,7 @@ beforeEach(function (): void {
     app()->bind(ClientLoginInterface::class, ClientLoginRepository::class);
     app()->bind(ClientRoleInterface::class, ClientRoleRepository::class);
     app()->bind(AppModInterface::class, AppModRepository::class);
+    app()->bind(AppModSettingsInterface::class, AppModRepository::class);
     app()->scoped(AuditLogService::class);
     $this->managerRole = ClientRole::create(['code' => 'manager', 'name' => 'Manager', 'can_manage_settings' => true, 'can_view_logs' => false]);
     $this->logRole = ClientRole::create(['code' => 'auditor', 'name' => 'Auditor', 'can_view_logs' => true]);

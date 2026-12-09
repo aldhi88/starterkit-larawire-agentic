@@ -3,13 +3,14 @@
 namespace Aldhi88\StarterKit\Repositories\Starter;
 
 use Aldhi88\StarterKit\Contracts\Starter\AppModInterface;
+use Aldhi88\StarterKit\Contracts\Starter\AppModSettingsInterface;
 use Aldhi88\StarterKit\Models\Starter\App;
 use Aldhi88\StarterKit\Models\Starter\AppMod;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
-class AppModRepository implements AppModInterface
+class AppModRepository implements AppModInterface, AppModSettingsInterface
 {
     public function allForUserAccessPreview(): Collection
     {

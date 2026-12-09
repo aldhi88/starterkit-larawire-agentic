@@ -2,14 +2,14 @@
 
 namespace Aldhi88\StarterKit\Services\Starter;
 
-use Aldhi88\StarterKit\Contracts\Starter\AppModInterface;
+use Aldhi88\StarterKit\Contracts\Starter\AppModSettingsInterface;
 use Aldhi88\StarterKit\Models\Starter\AppMod;
 use Illuminate\Database\Eloquent\Builder;
 
 class ModuleSettingsService
 {
     public function __construct(
-        private readonly AppModInterface $modules,
+        private readonly AppModSettingsInterface $modules,
         private readonly AuthenticatedLoginService $logins,
         private readonly AuditLogService $audit,
     ) {}

@@ -15,6 +15,7 @@ use Aldhi88\StarterKit\Contracts\Cms\CmsRepositoryInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ActivityLogInterface;
 use Aldhi88\StarterKit\Contracts\Starter\AppInterface;
 use Aldhi88\StarterKit\Contracts\Starter\AppModInterface;
+use Aldhi88\StarterKit\Contracts\Starter\AppModSettingsInterface;
 use Aldhi88\StarterKit\Contracts\Starter\AppRouteInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientLoginInterface;
@@ -117,6 +118,7 @@ class StarterServiceProvider extends ServiceProvider
 
         $this->app->bind(AppInterface::class, AppRepository::class);
         $this->app->bind(AppModInterface::class, AppModRepository::class);
+        $this->app->bind(AppModSettingsInterface::class, AppModRepository::class);
         $this->app->bind(AppRouteInterface::class, AppRouteRepository::class);
         $this->app->scoped(ActivityLogInterface::class, ActivityLogRepository::class);
         $this->app->bind(ClientInterface::class, ClientRepository::class);
