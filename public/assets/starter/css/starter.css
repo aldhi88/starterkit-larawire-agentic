@@ -283,6 +283,139 @@ body.starter-is-navigating:has([data-cms-content-page]) .starter-navigate-progre
 .starter-brand-crop-canvas[width="256"] { inline-size: min(100%, 15rem); justify-self: center; }
 .starter-brand-crop-fit { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .25rem; }
 
+.vuexy-pg-filter-select > select.form-select { min-inline-size: 7.5rem; }
+.vuexy-pg-filter-text input.form-control { min-inline-size: 7rem; }
+.starter-row-action { display: inline-flex; vertical-align: middle; }
+.starter-row-action > .btn.btn-action {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding: 0;
+}
+.starter-row-action > .btn.btn-action > .icon { margin: 0; }
+ul.starter-row-menu {
+    position: fixed;
+    margin: 0;
+    z-index: 1060;
+    max-block-size: calc(100dvh - 1rem);
+    overflow-y: auto;
+}
+ul.starter-row-menu.dropdown-menu { min-inline-size: 8.75rem; }
+
+/* Wrap by available card width, including when the sidebar is open. */
+.starter-table-toolbar,
+.starter-table-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+.starter-table-filters {
+    flex: 1 1 29rem;
+    min-inline-size: 0;
+    max-inline-size: 32rem;
+    margin-inline-start: auto;
+}
+.starter-table-filters > select {
+    flex: 1 1 9rem;
+    min-inline-size: 0;
+    margin: 0;
+}
+.starter-table-search {
+    display: block;
+    position: relative;
+    flex: 2 1 19rem;
+    min-inline-size: 0;
+    margin: 0;
+}
+.starter-table-toolbar > .starter-table-search {
+    max-inline-size: 21rem;
+    margin-inline-start: auto;
+}
+.starter-table-search > span,
+.dashcode-data-table .group:has(> .starter-pg-search) > span:first-child {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 2.5rem;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    color: var(--bs-secondary-color, var(--tblr-secondary, var(--starter-slate-500, #64748b)));
+    pointer-events: none;
+}
+.starter-table-search > span > :is(svg, i),
+.dashcode-data-table .starter-pg-search-icon {
+    display: block;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+}
+.starter-table-search > input.form-control,
+.dashcode-data-table input.starter-pg-search {
+    box-sizing: border-box;
+    margin: 0;
+    width: 100%;
+    padding-inline-start: 2.5rem;
+}
+.dashcode-data-table .group:has(> .starter-pg-search) {
+    width: 100%;
+    max-width: 21rem;
+    margin-inline-start: auto;
+}
+.dashcode-data-table .group:has(> .starter-pg-search) > span:first-child > span {
+    padding: 0;
+}
+.dashcode-data-table input.starter-pg-search { padding-inline-end: 2.25rem; }
+.dashcode-data-table .mb-3:has(.starter-pg-search) { padding: 1rem 1rem 0; }
+/* A custom search toolbar replaces PowerGrid's empty header row. */
+.starter-module-table .dt--top-section,
+.dashcode-data-table .starter-table-toolbar + .mb-3:not(:has(button, input, select, a)) { display: none !important; }
+
+:is(.vuexy-settings-page, .tabler-settings-page) .starter-form-section-title { margin-bottom: .75rem; }
+.dashcode-settings-stats > div > .flex { height: 100%; }
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .dashcode-settings-stats > div > .flex { gap: .625rem; }
+    .dashcode-settings-stats .text-lg { font-size: 1rem; line-height: 1.5; }
+}
+
+/* Settings navigation must also fit when the sidebar consumes part of the viewport. */
+:is(.dashcode-settings-page, .vuexy-settings-page, .tabler-settings-page) [data-starter-region="section-navigation"] {
+    container: settings-tabs / inline-size;
+}
+:is(.vuexy-settings-page, .tabler-settings-page) [data-starter-region="summary"] .card { height: 100%; }
+@container settings-tabs (max-width: 55rem) {
+    .card-header[data-starter-region="section-navigation"] .nav.card-header-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+        width: 100%;
+        margin-inline: 0;
+    }
+    .card-header[data-starter-region="section-navigation"] .card-header-tabs .nav-link {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        height: 100%;
+        padding: .75rem .5rem;
+        white-space: normal;
+        text-align: center;
+    }
+}
+@container settings-tabs (max-width: 40rem) {
+    .card-header[data-starter-region="section-navigation"] .nav.card-header-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .card-header[data-starter-region="section-navigation"] .card-header-tabs .nav-link .icon { display: none; }
+}
+@media (max-width: 767.98px) {
+    footer.starter-pg-footer-layout > :is(.starter-pg-footer-left, .starter-pg-footer-right) { justify-self: center; }
+    .dashcode-settings-stats > div > .flex > div { max-width: 100%; overflow-wrap: anywhere; }
+}
+
 td.starter-role-description > span {
     display: block;
     inline-size: clamp(16rem, 30vw, 32rem);
@@ -427,4 +560,39 @@ tr:hover .starter-log-summary,
 }
 .starter-role-filter-options button:is(:hover, :focus-visible, [aria-pressed="true"]) {
     background: var(--bs-tertiary-bg, #edf2f7);
+}
+
+.starter-settings-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.starter-settings-dialog {
+    border: 1px solid var(--bs-border-color, #dbe1ea);
+    border-radius: .75rem;
+    color: var(--bs-body-color, #334155);
+    background: var(--bs-body-bg, #fff);
+    box-shadow: 0 .75rem 2.5rem rgb(15 23 42 / 16%);
+    padding: min(5vw, 1.5rem);
+    margin: auto;
+    width: min(28rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-wrap: anywhere;
+}
+.starter-settings-dialog::backdrop { background: rgb(15 23 42 / 48%); }
+.starter-settings-dialog form { display: grid; gap: 1rem; margin: 0; }
+.starter-settings-dialog :is(.card-title, p) { margin: 0; }
+.starter-settings-dialog .card-title { font-size: 1.125rem; font-weight: 600; }
+
+.starter-module-table td.starter-module-name > span,
+.starter-module-table td.starter-role-description > span {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    inline-size: clamp(10rem, 14vw, 16rem);
+}
+.starter-module-table td.starter-role-description > span {
+    inline-size: clamp(13rem, 19vw, 26rem);
 }

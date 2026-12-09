@@ -10,6 +10,11 @@
             'description' => 'Kelola akun, status, role, dan password.',
             'icon' => 'users',
         ],
+        'modules' => [
+            'label' => 'Modul',
+            'description' => 'Kelola nama dan deskripsi modul tiap aplikasi.',
+            'icon' => 'apps',
+        ],
         'company' => [
             'label' => 'Profil Perusahaan',
             'description' => 'Perbarui identitas, kontak, logo aplikasi, dan favicon.',
@@ -149,6 +154,8 @@
                         <livewire:starter.user-management.roles :embedded="true" key="settings-roles" />
                     @elseif ($section === 'users')
                         <livewire:starter.user-management.users :embedded="true" key="settings-users" />
+                    @elseif ($section === 'modules')
+                        @include('starter-shared::components.module-settings')
                     @elseif ($section === 'company')
                         <livewire:starter.settings.client-profile :embedded="true" key="settings-company" />
                     @elseif ($section === 'notifications')

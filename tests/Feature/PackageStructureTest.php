@@ -782,7 +782,7 @@ it('keeps generated entry pages theme-owned and Dashcode presentation isolated',
     }
 });
 
-it('uses native Dashcode form groups and toolbar composition', function (): void {
+it('uses native Dashcode form groups', function (): void {
     $dashcodeRoot = StarterPaths::path('resources/themes/dashcode/views/starter');
     $formViews = collect([
         $dashcodeRoot.'/auth/confirm-password.blade.php',
@@ -791,24 +791,28 @@ it('uses native Dashcode form groups and toolbar composition', function (): void
         $dashcodeRoot.'/settings/security-settings.blade.php',
         $dashcodeRoot.'/user-management/user-form.blade.php',
     ])->map(fn (string $path): string => file_get_contents($path))->implode("\n");
-    $toolbarViews = collect([
-        $dashcodeRoot.'/logs/powergrid/activity-logs-toolbar.blade.php',
-        $dashcodeRoot.'/user-management/powergrid/roles-toolbar.blade.php',
-        $dashcodeRoot.'/user-management/powergrid/users-toolbar.blade.php',
-    ])->map(fn (string $path): string => file_get_contents($path))->implode("\n");
 
     expect($formViews)
         ->not->toContain('input-group')
         ->not->toContain('form-select')
         ->toContain('class="relative"')
         ->toContain('form-control !pr-12')
-        ->toContain('form-control appearance-none !pr-14')
-        ->and($toolbarViews)
-        ->not->toContain('dashcode-pg-toolbar')
-        ->not->toContain('dashcode-pg-search-field')
-        ->toContain('class="relative flex-1 max-w-md"')
-        ->toContain('form-control margin-0 !pl-12')
-        ->and(substr_count($toolbarViews, 'form-control margin-0 !pl-12'))->toBe(3);
+        ->toContain('form-control appearance-none !pr-14');
+});
+
+it('uses one accessible search control for each themed table toolbar', function (): void {
+    $search = file_get_contents(StarterPaths::path('resources/views/components/table-search.blade.php'));
+
+    expect($search)->toContain('class="starter-table-search"', 'aria-hidden="true"', 'aria-label=', 'wire:model.live.debounce.350ms="search"');
+
+    foreach (['dashcode', 'tabler', 'vuexy'] as $theme) {
+        foreach (['logs/powergrid/activity-logs', 'user-management/powergrid/roles', 'user-management/powergrid/users'] as $table) {
+            $toolbar = file_get_contents(StarterPaths::path("resources/themes/{$theme}/views/starter/{$table}-toolbar.blade.php"));
+
+            expect(substr_count($toolbar, 'starter-shared::components.table-search'))->toBe(1)
+                ->and($toolbar)->toContain('starter-table-toolbar')->not->toContain('!pl-12', 'min-width: 250px');
+        }
+    }
 });
 
 it('contains wide PowerGrid content inside the Dashcode table frame', function (): void {
@@ -870,15 +874,9 @@ it('contains wide PowerGrid content inside the Dashcode table frame', function (
         ->not->toContain('style=')
         ->not->toContain('whitespace-nowrap normal-case')
         ->and($roleActions)
-        ->toContain('dashcode-table-dropdown dashcode-row-dropdown')
         ->toContain("['name' => 'users', 'class' => 'dashcode-table-dropdown-icon']")
         ->toContain("['name' => 'shield-lock', 'class' => 'dashcode-table-dropdown-icon']")
-        ->and(substr_count($rowActions, 'aria-label="Aksi"'))->toBe(3)
-        ->and(substr_count($rowActions, 'aria-haspopup="menu"'))->toBe(3)
-        ->and(substr_count($rowActions, 'x-ref="menu"'))->toBe(3)
         ->and($rowActions)
-        ->toContain('menu.offsetWidth')
-        ->toContain('menu.offsetHeight')
         ->toContain("['name' => 'eye', 'class' => 'dashcode-table-dropdown-icon']")
         ->toContain("['name' => 'edit', 'class' => 'dashcode-table-dropdown-icon']")
         ->toContain("['name' => 'archive', 'class' => 'dashcode-table-dropdown-icon']")
@@ -922,6 +920,7 @@ it('keeps every canonical PowerGrid row action behind a first-column three-dot m
         'src/Livewire/Starter/UserManagement/UsersTable.php',
         'src/Livewire/Starter/UserManagement/RolesTable.php',
         'src/Livewire/Starter/Logs/ActivityLogsTable.php',
+        'src/Livewire/Starter/Settings/ModulesTable.php',
     ];
 
     foreach ($tables as $path) {
@@ -941,12 +940,19 @@ it('keeps every canonical PowerGrid row action behind a first-column three-dot m
         ] as $viewPath) {
             $view = file_get_contents(StarterPaths::path("resources/themes/{$theme}/views/starter/{$viewPath}"));
 
-            expect(substr_count($view, 'aria-label="Aksi"'))->toBe(1)
-                ->and(substr_count($view, "'name' => 'dots-vertical'"))->toBe(1)
-                ->and(substr_count($view, '<template x-teleport="body">'))->toBe(1)
-                ->and($view)->toContain('dropdown')->not->toContain('Button::add(');
+            expect($view)->toContain("@component('starter-shared::components.table-row-menu')")
+                ->not->toContain('Button::add(');
         }
     }
+
+    $module = file_get_contents(StarterPaths::path('resources/views/components/module-actions.blade.php'));
+    $menu = file_get_contents(StarterPaths::path('resources/views/components/table-row-menu.blade.php'));
+    expect($module)->toContain("@component('starter-shared::components.table-row-menu')", 'starter-module-edit', 'Edit')
+        ->and(substr_count($menu, 'aria-label="Aksi"'))->toBe(1)
+        ->and(substr_count($menu, "'name' => 'dots-vertical'"))->toBe(1)
+        ->and(substr_count($menu, '<template x-teleport="body">'))->toBe(1)
+        ->and($menu)->toContain('aria-haspopup="menu"', 'x-ref="menu"', 'menu.offsetWidth', 'menu.offsetHeight',
+            'dashcode-table-dropdown dashcode-row-dropdown', 'dropdown-menu starter-floating-row-menu');
 
     $rules = file_get_contents(StarterPaths::path('docs/rules/ui-ux.md'));
 

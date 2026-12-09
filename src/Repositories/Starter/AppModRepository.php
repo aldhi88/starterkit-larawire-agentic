@@ -5,6 +5,7 @@ namespace Aldhi88\StarterKit\Repositories\Starter;
 use Aldhi88\StarterKit\Contracts\Starter\AppModInterface;
 use Aldhi88\StarterKit\Models\Starter\App;
 use Aldhi88\StarterKit\Models\Starter\AppMod;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
@@ -85,5 +86,36 @@ class AppModRepository implements AppModInterface
                 $module->id,
             ])
             ->values();
+    }
+
+    public function settingsQuery(): Builder
+    {
+        return AppMod::query()
+            ->join('starter_apps', 'starter_apps.id', '=', 'starter_app_mods.app_id')
+            ->select('starter_app_mods.*', 'starter_apps.name as app_name');
+    }
+
+    public function findForSettings(int $id, bool $lock = false): AppMod
+    {
+        $query = AppMod::query()->with('app');
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        return $query->findOrFail($id);
+    }
+
+    public function updateLabels(AppMod $module, string $name, ?string $description): void
+    {
+        $defaults = config("apps.{$module->app->subdomain}.mods.{$module->code}");
+        if ($name !== $module->name) {
+            $module->name = $name;
+            $module->custom_name = $name !== ($defaults['name'] ?? null);
+        }
+        if ($description !== $module->desc) {
+            $module->desc = $description;
+            $module->custom_desc = $description !== ($defaults['desc'] ?? null);
+        }
+        $module->save();
     }
 }

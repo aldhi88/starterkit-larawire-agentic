@@ -1,7 +1,7 @@
-<div class="p-4 space-y-3 md:flex md:flex-row md:space-y-0 justify-between">
+<div class="p-4 starter-table-toolbar">
     <div class="flex items-center gap-3" data-starter-region="bulk-actions">
         <div class="starter-bulk-dropdown" x-data="{ open: false }" @click.outside="open = false">
-            <button type="button" class="btn btn-outline-dark inline-flex items-center gap-2" @click="open = !open" :class="{ 'show': open }" :aria-expanded="open">
+            <button type="button" class="btn btn-sm btn-outline-dark inline-flex items-center gap-2" @click="open = !open" :class="{ 'show': open }" :aria-expanded="open">
                 @include('starter.templates.layouts.icon', ['name' => 'table'])
                 <span>Aksi</span>
                 @include('starter.templates.layouts.icon', ['name' => 'chevron-down', 'class' => 'starter-button-chevron'])
@@ -30,21 +30,14 @@
         </div>
     </div>
 
-    <div class="flex flex-1 flex-wrap items-center justify-end gap-3" data-starter-region="filters">
-        <div class="flex-1 max-w-[180px]">
-            <select class="form-control w-full" wire:model.live="archiveStatus" aria-label="Status arsip role">
-                <option value="active">Data aktif</option>
-                <option value="archived">Arsip</option>
-                <option value="all">Semua data</option>
-            </select>
-        </div>
+    <div class="starter-table-filters" data-starter-region="filters">
+        <select class="form-control w-full" wire:model.live="archiveStatus" aria-label="Status arsip role">
+            <option value="active">Data aktif</option>
+            <option value="archived">Arsip</option>
+            <option value="all">Semua data</option>
+        </select>
 
-        <label class="relative flex-1 max-w-md">
-            <span class="absolute left-0 top-1/2 -translate-y-1/2 w-9 h-full border-r border-r-slate-200 flex items-center justify-center text-slate-500">
-                @include('starter.templates.layouts.icon', ['name' => 'search'])
-            </span>
-            <input type="search" class="form-control margin-0 !pl-12" placeholder="Cari nama, kode, atau deskripsi..." wire:model.live.debounce.350ms="search">
-        </label>
+        @include('starter-shared::components.table-search', ['label' => 'Cari role', 'placeholder' => 'Cari nama, kode, atau deskripsi...'])
     </div>
 </div>
 @include('starter.templates.components.danger-modal', [

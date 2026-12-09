@@ -2,7 +2,7 @@
     .dt--top-section { display: none !important; }
 </style>
 <div class="card-body border-bottom-0 pt-3 pb-3">
-    <div class="row g-3 align-items-center">
+    <div class="starter-table-toolbar">
 
         <div class="col-auto" data-starter-region="bulk-actions">
             <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
@@ -34,19 +34,14 @@
             </div>
         </div>
 
-        <div class="col-auto ms-auto d-flex flex-column flex-md-row gap-3" data-starter-region="filters">
-            <select class="form-select w-auto" wire:model.live="archiveStatus" aria-label="Status arsip role">
+        <div class="starter-table-filters" data-starter-region="filters">
+            <select class="form-select" wire:model.live="archiveStatus" aria-label="Status arsip role">
                 <option value="active">Data aktif</option>
                 <option value="archived">Arsip</option>
                 <option value="all">Semua data</option>
             </select>
 
-            <div class="input-icon" style="min-width: 250px;">
-                <span class="input-icon-addon">
-                    @include('starter.templates.layouts.icon', ['name' => 'search', 'class' => 'icon-sm'])
-                </span>
-                <input type="search" class="form-control" placeholder="Cari nama, kode, atau deskripsi..." wire:model.live.debounce.350ms="search">
-            </div>
+            @include('starter-shared::components.table-search', ['label' => 'Cari role', 'placeholder' => 'Cari nama, kode, atau deskripsi...'])
         </div>
 
     </div>

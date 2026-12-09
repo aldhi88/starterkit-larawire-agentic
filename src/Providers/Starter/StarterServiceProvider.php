@@ -42,6 +42,7 @@ use Aldhi88\StarterKit\Livewire\Starter\Logs\ActivityLogIndex;
 use Aldhi88\StarterKit\Livewire\Starter\Logs\ActivityLogsTable;
 use Aldhi88\StarterKit\Livewire\Starter\Profile\EditMyProfile;
 use Aldhi88\StarterKit\Livewire\Starter\Settings\ClientProfile;
+use Aldhi88\StarterKit\Livewire\Starter\Settings\ModulesTable;
 use Aldhi88\StarterKit\Livewire\Starter\Settings\NotificationSettings;
 use Aldhi88\StarterKit\Livewire\Starter\Settings\SecuritySettings;
 use Aldhi88\StarterKit\Livewire\Starter\Settings\SettingsIndex;
@@ -241,6 +242,7 @@ class StarterServiceProvider extends ServiceProvider
             'starter.profile.edit-my-profile' => EditMyProfile::class,
             'starter.settings.client-profile' => ClientProfile::class,
             'starter.settings.security-settings' => SecuritySettings::class,
+            'starter.settings.modules-table' => ModulesTable::class,
             'starter.settings.settings-index' => SettingsIndex::class,
             'starter.settings.notification-settings' => NotificationSettings::class,
             'starter.user-management.role-form' => RoleForm::class,

@@ -660,13 +660,17 @@ class SyncCommand extends Command
     private function syncMods(App $app, array $configuredMods): Collection
     {
         return collect($configuredMods)->mapWithKeys(function (array $modConfig, string $code) use ($app): array {
-            $mod = AppMod::query()->updateOrCreate([
+            $mod = AppMod::query()->firstOrNew([
                 'app_id' => $app->id,
                 'code' => $code,
-            ], [
-                'name' => $modConfig['name'],
-                'desc' => $modConfig['desc'] ?? null,
             ]);
+            if (! $mod->exists || ! $mod->custom_name) {
+                $mod->name = $modConfig['name'];
+            }
+            if (! $mod->exists || ! $mod->custom_desc) {
+                $mod->desc = $modConfig['desc'] ?? null;
+            }
+            $mod->save();
 
             return [$code => $mod];
         });

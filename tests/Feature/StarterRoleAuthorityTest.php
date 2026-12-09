@@ -8,12 +8,14 @@ use Aldhi88\StarterKit\Http\Middleware\Starter\StarterLogAccess;
 use Aldhi88\StarterKit\Livewire\Starter\UserManagement\RoleForm;
 use Aldhi88\StarterKit\Livewire\Starter\UserManagement\UserForm;
 use Aldhi88\StarterKit\Models\Starter\ActivityLog;
+use Aldhi88\StarterKit\Models\Starter\App;
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
 use Aldhi88\StarterKit\Models\Starter\ClientRole;
 use Aldhi88\StarterKit\Repositories\Starter\AppModRepository;
 use Aldhi88\StarterKit\Repositories\Starter\ClientLoginRepository;
 use Aldhi88\StarterKit\Repositories\Starter\ClientRoleRepository;
 use Aldhi88\StarterKit\Services\Starter\AuditLogService;
+use Aldhi88\StarterKit\Services\Starter\ModuleSettingsService;
 use Aldhi88\StarterKit\Services\Starter\UserManagementRoleService;
 use Aldhi88\StarterKit\Services\Starter\UserManagementUserService;
 use Aldhi88\StarterKit\Support\Starter\StarterPaths;
@@ -138,4 +140,29 @@ it('pages searchable role options and respects archived and system role visibili
         ->and($service->filterPage($this->manager, 'Filter', 2))->toBe(['options' => ['Filter 21', 'Filter 22', 'Filter 23'], 'hasMore' => false])
         ->and($service->filterPage($this->manager, 'archived', 1, 'archived')['options'])->toBe(['Filter archived'])
         ->and($service->filterPage($this->manager, 'hidden', 1, 'all')['options'])->toBe([]);
+});
+
+it('tracks module label overrides independently and restores configuration defaults', function (): void {
+    (require StarterPaths::path('database/migrations/starter/2026_12_09_034318_add_label_overrides_to_starter_app_mods.php'))->up();
+    config(['apps.hr.mods.staff' => ['name' => 'Staff', 'desc' => 'Directory']]);
+    $app = App::create(['name' => 'HR', 'subdomain' => 'hr']);
+    $module = $app->mods()->create(['code' => 'staff', 'name' => 'Staff', 'desc' => 'Directory']);
+    $service = app(ModuleSettingsService::class);
+    $service->save($module->id, 'Employees', 'Directory');
+    expect($module->refresh()->custom_name)->toBeTrue()->and($module->custom_desc)->toBeFalse();
+    $service->save($module->id, 'Staff', null);
+    expect($module->refresh()->custom_name)->toBeFalse()->and($module->custom_desc)->toBeTrue()
+        ->and($module->code)->toBe('staff')->and($module->desc)->toBeNull()
+        ->and(ActivityLog::where('action_key', 'module.update')->exists())->toBeTrue();
+});
+
+it('denies module edits without settings access', function (): void {
+    $this->managerRole->update(['can_manage_settings' => false]);
+    $this->manager->unsetRelation('role');
+    try {
+        app(ModuleSettingsService::class)->save(1, 'Unauthorized', null);
+        $this->fail('Module update should have been denied.');
+    } catch (HttpException $exception) {
+        expect($exception->getStatusCode())->toBe(403);
+    }
 });

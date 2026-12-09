@@ -5,6 +5,26 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-09
+
+### Added
+
+- Settings managers can search modules and edit their names and descriptions.
+  Sync preserves each customized field independently. The migration adds
+  `custom_name` and `custom_desc` flags to `starter_app_mods`.
+
+### Fixed
+
+- Use a shared theme-aware row menu for modules, users, roles and activity logs,
+  including keyboard navigation and positioning outside the table scroll area.
+- Align search icons, responsive filters, settings tabs, summary cards and form
+  spacing across DashCode, Tabler and Vuexy.
+
+### Upgrade
+
+- Run Composer update and `php artisan starter:sync` locally. Review published
+  overrides with `php artisan starter:views-status`. No new environment settings.
+
 ## [1.15.2] - 2026-11-30
 
 ### Fixed

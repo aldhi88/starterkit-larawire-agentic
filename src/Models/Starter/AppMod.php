@@ -15,6 +15,8 @@ use Illuminate\Support\Carbon;
  * @property string $code
  * @property string $name
  * @property string|null $desc
+ * @property bool $custom_name
+ * @property bool $custom_desc
  * @property int $app_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -29,6 +31,14 @@ use Illuminate\Support\Carbon;
 class AppMod extends Model
 {
     protected $table = 'starter_app_mods';
+
+    protected function casts(): array
+    {
+        return [
+            'custom_name' => 'boolean',
+            'custom_desc' => 'boolean',
+        ];
+    }
 
     /**
      * Get the app that owns this module.

@@ -3,9 +3,12 @@
 namespace Aldhi88\StarterKit\Livewire\Starter\Settings;
 
 use Aldhi88\StarterKit\Services\Starter\AuthenticatedLoginService;
+use Aldhi88\StarterKit\Services\Starter\ModuleSettingsService;
 use Aldhi88\StarterKit\Services\Starter\SettingsOverviewService;
 use Aldhi88\StarterKit\Support\Starter\StarterTheme;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -30,7 +33,50 @@ class SettingsIndex extends Component
     public function mount(): void
     {
         $section = (string) request()->query('section', 'roles');
-        $this->section = in_array($section, ['roles', 'users', 'company', 'security', 'notifications'], true) ? $section : 'roles';
+        $this->section = in_array($section, ['roles', 'users', 'modules', 'company', 'security', 'notifications'], true) ? $section : 'roles';
+    }
+
+    #[Locked]
+    public ?int $moduleId = null;
+
+    #[Locked]
+    public string $moduleContext = '';
+
+    public string $moduleName = '';
+
+    public string $moduleDescription = '';
+
+    #[On('starter-module-edit')]
+    public function editModule(int $id, ModuleSettingsService $modules): void
+    {
+        $module = $modules->find($id);
+        $this->resetValidation();
+        $this->moduleId = $id;
+        $this->moduleContext = $module->app->name.' / '.$module->code;
+        $this->moduleName = $module->name;
+        $this->moduleDescription = (string) $module->desc;
+    }
+
+    public function cancelModuleEdit(): void
+    {
+        $this->reset('moduleId', 'moduleName', 'moduleDescription', 'moduleContext');
+        $this->resetValidation();
+    }
+
+    public function saveModule(ModuleSettingsService $modules): void
+    {
+        abort_if($this->moduleId === null, 404);
+        $this->moduleName = trim($this->moduleName);
+        $this->moduleDescription = trim($this->moduleDescription);
+        $this->validate([
+            'moduleName' => ['required', 'string', 'max:255'],
+            'moduleDescription' => ['nullable', 'string', 'max:2000'],
+        ], [], ['moduleName' => 'nama modul', 'moduleDescription' => 'deskripsi']);
+
+        $modules->save($this->moduleId, $this->moduleName, $this->moduleDescription === '' ? null : $this->moduleDescription);
+        $this->cancelModuleEdit();
+        $this->dispatch('pg:eventRefresh-starter-modules-table');
+        $this->dispatch('starter-toast', type: 'success', message: 'Modul berhasil diperbarui.');
     }
 
     public function render()

@@ -17,3 +17,7 @@
 ## Synchronization
 
 `starter:sync` maps a module from the second route-name segment: `hr.employee.index` matches module `employee`; `hr.employee-data.index` does not. A developer-initiated database-writing sync must be preceded by `starter:sync <app> --dry-run` and inspection of its plan. Install/reset/App/deploy workflows may invoke their guarded internal sync directly because they already validate source, own rollback, and verify the resulting state; internal flags are never a public shortcut.
+
+## Module labels
+
+Settings managers can edit module names and descriptions. Track each override independently in the metadata row. Sync refreshes fields without overrides from App configuration. Code, App ownership, menu labels, routes, grants and landing choices remain code- or role-managed. Module metadata is synchronized, so the settings grid only offers editing.
