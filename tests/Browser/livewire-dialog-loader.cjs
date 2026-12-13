@@ -34,7 +34,7 @@ const path = require('node:path');
                         options: { headers: {} }, cancel() {},
                     },
                     onSend(callback) { hooks.send = callback; },
-                    onError() {}, onRedirect() {},
+                    onSuccess() {}, onError() {}, onRedirect() {},
                     onFinish(callback) { hooks.finish = callback; },
                 });
                 hooks.send();

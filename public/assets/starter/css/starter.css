@@ -843,6 +843,8 @@ tr:hover .starter-log-summary,
 .module-table-toolbar { padding-block: 1rem; }
 #role-form h3:has(+ [data-role-system-access]) { margin-block-end: 1rem; }
 .module-row-tools { display: inline-flex; align-items: center; gap: .25rem; }
+.starter-module-table tr:has([data-module-handle]) { cursor: grab; }
+.starter-module-table tr:has([data-module-handle]):active { cursor: grabbing; }
 .module-drag-handle { display: inline-grid; place-items: center; width: 2rem; min-height: 2.5rem; padding: 0; border: 0; border-radius: .4rem; color: inherit; background: transparent; cursor: grab; touch-action: none; }
 .module-drag-handle:is(:hover, :focus-visible) { color: var(--starter-access-accent); background: color-mix(in srgb, var(--starter-access-accent) 12%, transparent); }
 .module-drag-handle:active { cursor: grabbing; }

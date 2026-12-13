@@ -355,7 +355,7 @@ it('restores application-specific row reordering from the module table filter', 
 
     $table = Livewire::test(ModulesTable::class)->call('sortBy', 'name')->assertSet('sortField', 'name')
         ->set('filters.app_name.value', (string) $app->id)->assertSet('sortField', '')
-        ->assertSee('Seret gagang baris')->assertSeeHtml('data-module-handle="'.$second->id.'"')->assertDontSee('Gamma module');
+        ->assertSee('Tahan dan seret baris')->assertSeeHtml('data-module-handle="'.$second->id.'"')->assertDontSee('Gamma module');
     $table->call('moveModule', $second->id, $first->id, false)->assertHasNoErrors();
     expect(app(AppModInterface::class)->forApp($app)->modelKeys())->toBe([$second->id, $first->id])
         ->and($external->fresh()->display_order)->toBeNull();
@@ -363,7 +363,7 @@ it('restores application-specific row reordering from the module table filter', 
     Livewire::test(ModulesTable::class)->assertSet('filters.app_name.value', (string) $app->id)
         ->assertSeeHtmlInOrder(['data-module-handle="'.$second->id.'"', 'data-module-handle="'.$first->id.'"'])
         ->call('sortBy', 'name')->assertSee('Gunakan urutan modul')->assertDontSeeHtml('data-module-handle="'.$second->id.'"')
-        ->call('useModuleOrder')->assertSee('Seret gagang baris')
+        ->call('useModuleOrder')->assertSee('Tahan dan seret baris')
         ->call('moveModule', $second->id, $external->id, true)->assertHasErrors('moduleOrder');
     expect($external->fresh()->display_order)->toBeNull();
 })->with(['tabler', 'vuexy', 'dashcode']);

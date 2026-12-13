@@ -3,8 +3,6 @@
 @if ($canReorder)
     <button type="button" class="module-drag-handle" data-module-handle="{{ $row->id }}"
             aria-label="Geser {{ $row->name }}" title="Seret atau gunakan tombol panah atas dan bawah"
-            x-init="$nextTick(() => StarterTemplate.enableModuleDrag($el, $wire))"
-            @pointerdown.capture="StarterTemplate.enableModuleDrag($el, $wire)"
             @keydown.up.prevent="$wire.moveModule({{ $row->id }}, null, false)"
             @keydown.down.prevent="$wire.moveModule({{ $row->id }}, null, true)">
         <svg aria-hidden="true" width="14" height="20" viewBox="0 0 14 20" fill="currentColor">

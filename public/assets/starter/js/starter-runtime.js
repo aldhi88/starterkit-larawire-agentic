@@ -20,33 +20,51 @@ window.StarterTemplate = Object.assign(window.StarterTemplate || {}, {
     isSameNavigationUrl(url, compareUrl = window.location.href) {
         return this.normalizeNavigationUrl(url) === this.normalizeNavigationUrl(compareUrl);
     },
-    enableModuleDrag(handle, wire) {
-        const body = handle.closest('tbody');
-        if (!body || !window.Sortable || window.Sortable.get(body)) return;
-        let originalNext;
-        const sortable = window.Sortable.create(body, {
-            handle: '[data-module-handle]',
-            draggable: 'tr:has([data-module-handle])',
-            animation: 120,
-            ghostClass: 'module-row-ghost',
-            onStart({ item }) { originalNext = item.nextElementSibling; },
-            async onEnd({ item, oldDraggableIndex, newDraggableIndex }) {
-                if (oldDraggableIndex === newDraggableIndex) return;
-                const after = newDraggableIndex > oldDraggableIndex;
-                const adjacent = after ? item.previousElementSibling : item.nextElementSibling;
-                const anchor = adjacent?.querySelector('[data-module-handle]');
-                const moved = item.querySelector('[data-module-handle]');
-                // Livewire renders the committed order, including after a rejected move.
-                body.insertBefore(item, originalNext?.parentElement === body ? originalNext : null);
-                if (!anchor || !moved) return;
-                sortable.option('disabled', true);
-                try {
-                    await wire.moveModule(Number(moved.dataset.moduleHandle), Number(anchor.dataset.moduleHandle), after);
-                } finally {
-                    sortable.option('disabled', false);
-                }
+    moduleRowOrder() {
+        let sortable;
+        return {
+            prepare(target) {
+                const body = target.closest('tbody');
+                if (!body || !window.Sortable || sortable?.el === body) return;
+                if (!target.closest('tr')?.querySelector('[data-module-handle]')) return;
+                sortable?.destroy();
+                const wire = window.Livewire.find(body.closest('[wire\\:id]').getAttribute('wire:id'));
+                let originalNext;
+                const instance = window.Sortable.create(body, {
+                    draggable: 'tr:has([data-module-handle])',
+                    filter: 'button:not([data-module-handle]), a, input, select, textarea, label, [contenteditable="true"]',
+                    preventOnFilter: false,
+                    // Keep native touch scrolling until the long press starts a drag.
+                    supportPointer: false,
+                    delayOnTouchOnly: true,
+                    delay: 180,
+                    touchStartThreshold: 5,
+                    animation: 120,
+                    ghostClass: 'module-row-ghost',
+                    onStart({ item }) { originalNext = item.nextElementSibling; },
+                    async onEnd({ item, oldDraggableIndex, newDraggableIndex }) {
+                        if (oldDraggableIndex === newDraggableIndex) return;
+                        const after = newDraggableIndex > oldDraggableIndex;
+                        const adjacent = after ? item.previousElementSibling : item.nextElementSibling;
+                        const anchor = adjacent?.querySelector('[data-module-handle]');
+                        const moved = item.querySelector('[data-module-handle]');
+                        // Livewire renders the committed order, including after a rejected move.
+                        body.insertBefore(item, originalNext?.parentElement === body ? originalNext : null);
+                        if (!anchor || !moved) return;
+                        instance.option('disabled', true);
+                        try {
+                            await wire.moveModule(Number(moved.dataset.moduleHandle), Number(anchor.dataset.moduleHandle), after);
+                        } finally {
+                            instance.option('disabled', false);
+                        }
+                    },
+                });
+                sortable = instance;
             },
-        });
+            destroy() {
+                sortable?.destroy();
+            },
+        };
     },
     landingPicker(field, choices) {
         return {

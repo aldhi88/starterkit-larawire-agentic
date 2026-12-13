@@ -5,6 +5,10 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Drag a module by its row or six-dot grip after selecting an application. Row actions and keyboard reordering remain available.
+
 ## [2.0.0] - 2026-12-13
 
 ### Added

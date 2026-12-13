@@ -85,3 +85,5 @@ persistence, unseen siblings, stale snapshots, and audit are covered by
 ## Module settings layout
 
 Run `module-group-layout.cjs` against each authenticated demo host with Playwright on `NODE_PATH` and Chrome installed. Supply `STARTER_DEMO_URL`, `STARTER_DEMO_USERNAME` and `STARTER_DEMO_PASSWORD` through the environment. The account needs Settings access and the database needs at least one synced module. The test checks the old bookmark, the single Modul settings entry, its two panels, keyboard navigation, draft retention, toolbar insets, field spacing, and selectable targets on three viewport widths. It leaves the form without saving.
+
+Run `module-row-order.cjs` with the same environment against a disposable demo database. Choose an application with at least two modules using `STARTER_DEMO_APP` (defaults to `CMS`). The test saves moves with a mouse, touch and keyboard, checks the order after reload, and restores the original sequence.
