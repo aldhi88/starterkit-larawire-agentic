@@ -159,21 +159,7 @@ class UserManagementUserService
             );
         }
 
-        if ($manualTemporaryPassword !== null) {
-            $passwordValidator = Validator::make(
-                ['password' => $manualTemporaryPassword],
-                ['password' => StarterPasswordRules::rules()],
-                [],
-                ['password' => 'password sementara'],
-            );
-
-            if ($passwordValidator->fails()) {
-                throw ValidationException::withMessages([
-                    'userForm.password' => $passwordValidator->errors()->get('password'),
-                ]);
-            }
-        }
-
+        $this->validateManualPassword($manualTemporaryPassword, 'userForm.password');
         $temporaryPassword = $manualTemporaryPassword ?? Str::password(16);
         $createdLogin = null;
 
@@ -206,17 +192,37 @@ class UserManagementUserService
         }
     }
 
-    public function resetPassword(ClientLogin $currentLogin, int $userLoginId): void
+    private function validateManualPassword(?string $manualTemporaryPassword, string $field): void
+    {
+        if ($manualTemporaryPassword !== null) {
+            $passwordValidator = Validator::make(
+                ['password' => $manualTemporaryPassword],
+                ['password' => StarterPasswordRules::rules()],
+                [],
+                ['password' => 'password sementara'],
+            );
+
+            if ($passwordValidator->fails()) {
+                throw ValidationException::withMessages([
+                    $field => $passwordValidator->errors()->get('password'),
+                ]);
+            }
+        }
+    }
+
+    public function resetPassword(ClientLogin $currentLogin, int $userLoginId, ?string $manualPassword = null): void
     {
         $login = $this->findPasswordResetTarget($currentLogin, $userLoginId);
-        $temporaryPassword = Str::password(16);
+        $this->validateManualPassword($manualPassword, 'manualPassword');
+        $temporaryPassword = $manualPassword ?? Str::password(16);
+        $sendEmail = $manualPassword === null;
 
         try {
             $this->auditLogs->withinAction(
                 'user.reset_password',
                 'Reset password user '.$login->name,
-                function () use ($currentLogin, $login, $temporaryPassword): void {
-                    DB::transaction(function () use ($currentLogin, $login, $temporaryPassword): void {
+                function () use ($currentLogin, $login, $temporaryPassword, $sendEmail): void {
+                    DB::transaction(function () use ($currentLogin, $login, $temporaryPassword, $sendEmail): void {
                         $this->clientLogins->updateUser($login, [
                             'password' => $temporaryPassword,
                             'must_change_password' => true,
@@ -227,7 +233,9 @@ class UserManagementUserService
                             'auth_version' => max(1, (int) $login->auth_version) + 1,
                         ]);
 
-                        $this->temporaryPasswordMail->queueForReset($login, $temporaryPassword);
+                        if ($sendEmail) {
+                            $this->temporaryPasswordMail->queueForReset($login, $temporaryPassword);
+                        }
                         $this->auditLogs->recordSecurityEvent(
                             'auth.password_reset_by_admin',
                             'Password direset oleh administrator',
@@ -235,7 +243,7 @@ class UserManagementUserService
                             actor: $currentLogin,
                             metadata: [
                                 'must_change_password' => true,
-                                'delivery' => 'queued_email',
+                                'delivery' => $sendEmail ? 'queued_email' : 'manual',
                             ],
                         );
                     });

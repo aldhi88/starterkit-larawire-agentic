@@ -36,12 +36,10 @@ it('renders every error with the active palette without requiring a stylesheet r
         expect($html)->toContain('noindex, nofollow', 'Kembali ke Beranda')
             ->not->toContain('/starter/brand.css');
         if ($branded) {
-            expect($html)->toContain('data-starter-brand', '<style data-starter-brand-stylesheet>', '--starter-brand-primary:#B4232D', 'btn-primary');
+            expect($html)->toContain('data-starter-brand', '<style data-starter-brand-stylesheet>', '--starter-brand-primary:#B4232D', 'starter-back-link');
         } else {
             expect($html)->not->toContain('data-starter-brand', '--starter-brand-primary:');
-            if ($theme === 'dashcode') {
-                expect($html)->toContain('btn btn-dark');
-            }
+            expect($html)->toContain('starter-back-link', 'icon-tabler-arrow-right');
         }
     }
 })->with(['dashcode', 'tabler', 'vuexy'])->with([true, false]);

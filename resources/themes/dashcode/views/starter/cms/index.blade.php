@@ -8,14 +8,14 @@
                 <div class="text-secondary mt-1">{{ $cmsResource->indexDescription() }}</div>
             </div>
             <div class="shrink-0 cms-header-actions">
-                @if ($resource === 'galleries')
-                    @include('starter-shared::cms.back-link', ['backUrl' => route('cms.media.galleries.index'), 'backLabel' => 'Kembali ke Galeri', 'backClass' => 'cms-btn-neutral'])
-                @endif
                 @if ($resource !== 'comments')
                     <a href="{{ route($cmsResource->routePrefix().'.create') }}" class="btn btn-primary" data-starter-navigate>
                         @include('starter.cms.action-icon', ['action' => 'add'])
                         Tambah {{ $cmsResource->singular() }}
                     </a>
+                @endif
+                @if ($resource === 'galleries')
+                    @include('starter-shared::components.back-link', ['backUrl' => route('cms.media.galleries.index'), 'backLabel' => 'Kembali ke Galeri'])
                 @endif
             </div>
         </div>

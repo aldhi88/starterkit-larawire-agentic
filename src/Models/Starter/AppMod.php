@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property string $code
  * @property string $name
  * @property string|null $desc
+ * @property int|null $display_order
  * @property bool $custom_name
  * @property bool $custom_desc
  * @property int $app_id
@@ -35,6 +36,7 @@ class AppMod extends Model
     protected function casts(): array
     {
         return [
+            'display_order' => 'integer',
             'custom_name' => 'boolean',
             'custom_desc' => 'boolean',
         ];

@@ -20,6 +20,8 @@ use Aldhi88\StarterKit\Contracts\Starter\AppRouteInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientLoginInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientRoleInterface;
+use Aldhi88\StarterKit\Contracts\Starter\ModuleGroupInterface;
+use Aldhi88\StarterKit\Contracts\Starter\ModuleOrderInterface;
 use Aldhi88\StarterKit\Contracts\Starter\StarterConfigInterface;
 use Aldhi88\StarterKit\Http\Middleware\Starter\StarterAdmin;
 use Aldhi88\StarterKit\Http\Middleware\Starter\StarterAuthorize;
@@ -43,6 +45,7 @@ use Aldhi88\StarterKit\Livewire\Starter\Logs\ActivityLogIndex;
 use Aldhi88\StarterKit\Livewire\Starter\Logs\ActivityLogsTable;
 use Aldhi88\StarterKit\Livewire\Starter\Profile\EditMyProfile;
 use Aldhi88\StarterKit\Livewire\Starter\Settings\ClientProfile;
+use Aldhi88\StarterKit\Livewire\Starter\Settings\ModuleGroups;
 use Aldhi88\StarterKit\Livewire\Starter\Settings\ModulesTable;
 use Aldhi88\StarterKit\Livewire\Starter\Settings\NotificationSettings;
 use Aldhi88\StarterKit\Livewire\Starter\Settings\SecuritySettings;
@@ -63,6 +66,7 @@ use Aldhi88\StarterKit\Repositories\Starter\AppRouteRepository;
 use Aldhi88\StarterKit\Repositories\Starter\ClientLoginRepository;
 use Aldhi88\StarterKit\Repositories\Starter\ClientRepository;
 use Aldhi88\StarterKit\Repositories\Starter\ClientRoleRepository;
+use Aldhi88\StarterKit\Repositories\Starter\ModuleGroupRepository;
 use Aldhi88\StarterKit\Repositories\Starter\StarterConfigRepository;
 use Aldhi88\StarterKit\Services\Cms\CmsManager;
 use Aldhi88\StarterKit\Services\Cms\CmsReader;
@@ -117,8 +121,10 @@ class StarterServiceProvider extends ServiceProvider
         $this->prepareApiDocumentation();
 
         $this->app->bind(AppInterface::class, AppRepository::class);
+        $this->app->bind(ModuleGroupInterface::class, ModuleGroupRepository::class);
         $this->app->bind(AppModInterface::class, AppModRepository::class);
         $this->app->bind(AppModSettingsInterface::class, AppModRepository::class);
+        $this->app->bind(ModuleOrderInterface::class, AppModRepository::class);
         $this->app->bind(AppRouteInterface::class, AppRouteRepository::class);
         $this->app->scoped(ActivityLogInterface::class, ActivityLogRepository::class);
         $this->app->bind(ClientInterface::class, ClientRepository::class);
@@ -244,6 +250,7 @@ class StarterServiceProvider extends ServiceProvider
             'starter.profile.edit-my-profile' => EditMyProfile::class,
             'starter.settings.client-profile' => ClientProfile::class,
             'starter.settings.security-settings' => SecuritySettings::class,
+            'starter.settings.module-groups' => ModuleGroups::class,
             'starter.settings.modules-table' => ModulesTable::class,
             'starter.settings.settings-index' => SettingsIndex::class,
             'starter.settings.notification-settings' => NotificationSettings::class,
@@ -358,6 +365,7 @@ class StarterServiceProvider extends ServiceProvider
         $config->set('livewire-powergrid.theme', StarterTheme::powerGridTheme());
         $config->set('livewire-powergrid.filter', 'inline');
         $config->set('livewire-powergrid.persist_driver', 'session');
+        $config->set('livewire-powergrid.plugins.select.default', 'tom');
     }
 
     private function configurePowerGridTranslations(): void

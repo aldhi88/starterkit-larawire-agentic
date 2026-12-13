@@ -60,10 +60,6 @@ class StarterAssetPublisher
             return false;
         }
 
-        if (! $this->publishPowerGridAssets($command, $fingerprintDirectory)) {
-            return false;
-        }
-
         $command->info('Starter assets synchronized to public/assets.');
 
         return true;
@@ -432,39 +428,6 @@ class StarterAssetPublisher
         return $expected === $actual;
     }
 
-    private function publishPowerGridAssets(Command $command, string $fingerprintDirectory): bool
-    {
-        $source = base_path('vendor/power-components/livewire-powergrid/dist');
-        $destination = public_path('vendor/livewire-powergrid');
-        $fingerprintPath = "{$fingerprintDirectory}/assets-livewire-powergrid.sha256";
-
-        if (! File::isDirectory($source)) {
-            $command->error('Livewire PowerGrid assets are unavailable. Run Composer install first.');
-
-            return false;
-        }
-
-        $fingerprint = $this->directoryFingerprint($source);
-
-        if ($this->publishedFingerprintMatches($destination, $fingerprintPath, $fingerprint)) {
-            $command->line('Starter asset directory is already current: livewire-powergrid');
-
-            return true;
-        }
-
-        File::deleteDirectory($destination);
-
-        if (! File::copyDirectory($source, $destination)) {
-            $command->error('Unable to publish Livewire PowerGrid assets.');
-
-            return false;
-        }
-
-        File::put($fingerprintPath, $fingerprint.PHP_EOL);
-
-        return true;
-    }
-
     private function publishedFingerprintMatches(
         string $destination,
         string $fingerprintPath,
@@ -472,7 +435,8 @@ class StarterAssetPublisher
     ): bool {
         return File::isDirectory($destination)
             && File::isFile($fingerprintPath)
-            && hash_equals($sourceFingerprint, trim((string) File::get($fingerprintPath)));
+            && hash_equals($sourceFingerprint, trim((string) File::get($fingerprintPath)))
+            && hash_equals($sourceFingerprint, $this->directoryFingerprint($destination));
     }
 
     private function directoryFingerprint(string $source): string

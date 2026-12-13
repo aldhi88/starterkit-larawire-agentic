@@ -283,6 +283,16 @@ remain in the Laravel project; `vendor/aldhi88/starterkit-larawire-agentic` is r
 
 ## B. Installation
 
+### Upgrade from 1.x to 2.x
+
+DashCode, Tabler and Vuexy retain their sidebar and top navigation layouts. Version 2 uses PowerGrid 7 and ships Tailwind styles for tables. Existing Bootstrap dashboard shells remain supported.
+
+1. In a local copy of the application, run `composer require "aldhi88/starterkit-larawire-agentic:^2.0" --with-all-dependencies`. If the application directly requires PowerGrid 6, change that constraint to `^7.3` in the same update.
+2. Review custom Livewire tables, PowerGrid themes and published Blade overrides. Migrate custom filters, field output, component hooks and published PowerGrid 6 templates using the [PowerGrid 7 upgrade guide](https://livewire-powergrid.com/release-notes-and-upgrade/upgrade-guide.html). For overridden dashboard layouts, check `php artisan starter:views-status` and compare their table stylesheet and script includes with the package layout.
+3. Run `php artisan starter:sync` locally to publish assets and apply the module group and ordering migrations. Test search, filters, row actions and pagination before committing the lockfile. In production, install from the tested lockfile and run `php artisan starter:deploy`.
+
+PowerGrid 7 uses new session keys. After upgrading, users select their table filters and sort order again once.
+
 ### First local installation
 
 Prepare:
@@ -542,7 +552,7 @@ a competing starter is not permitted. Third-party components remain under
 their respective licenses; see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Minimum Livewire version: **4.4.8**, including the authorization fix for GHSA-mhf7-xp6r-6qrc.
+Minimum Livewire version: **4.4.12**, including the authorization fix for GHSA-mhf7-xp6r-6qrc.
 
 The default personal sound is a local two-note **Ting tung jelas** chime lasting
 approximately 2.2 seconds including decay. Users may preview, select another sound,

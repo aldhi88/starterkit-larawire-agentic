@@ -18,6 +18,10 @@
 
     <livewire:starter.user-management.users-table />
 
+    @if ($manualResetId !== null)
+        @include('starter-shared::components.manual-password-reset')
+    @endif
+
     @include('starter.templates.components.danger-modal', [
         'id' => 'reset-user-password-modal',
         'title' => 'Reset password user?',

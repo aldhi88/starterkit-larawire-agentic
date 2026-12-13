@@ -48,7 +48,7 @@ class AuditLogService
         private readonly ClientLoginInterface $clientLogins,
     ) {}
 
-    public function withinAction(string $key, string $label, Closure $callback): mixed
+    public function withinAction(string $key, string $label, Closure $callback, int $attempts = 1): mixed
     {
         $previousContext = $this->actionContext;
         $this->actionContext = [
@@ -59,7 +59,7 @@ class AuditLogService
         ];
 
         try {
-            return DB::transaction($callback);
+            return DB::transaction($callback, $attempts);
         } finally {
             $this->actionContext = $previousContext;
         }

@@ -98,7 +98,7 @@ it('renders every CMS editor with its native theme and dedicated form actions', 
         }
         $editor = Livewire::test(ContentForm::class, ['resource' => $resource->value])
             ->assertOk()->assertSee('Simpan '.$resource->singular())->assertSee('Kembali')->assertDontSee('CMS /')
-            ->assertSeeHtml('data-starter-region="content-form"')->assertSeeInOrder(['Kembali', 'Simpan '.$resource->singular()]);
+            ->assertSeeHtml('data-starter-region="content-form"')->assertSeeInOrder(['Simpan '.$resource->singular(), 'Kembali']);
         $document = new DOMDocument;
         @$document->loadHTML($editor->html());
         $xpath = new DOMXPath($document);
@@ -370,7 +370,7 @@ it('requires explicit permanent deletion confirmation and applies filtered archi
     $draft = $this->cmsManager->save($this->cmsActor, CmsResource::Cards, ['name' => 'Draft Card', 'status' => 'draft']);
     $published = $this->cmsManager->save($this->cmsActor, CmsResource::Cards, ['name' => 'Published Card', 'status' => 'published']);
     Livewire::test(ContentTable::class, ['resource' => 'cards'])
-        ->set('filters.select.cms_contents.status', 'draft')->call('prepareBulkAction', 'archive', true)
+        ->set('filters.status_label', ['type' => 'select', 'value' => 'draft'])->call('prepareBulkAction', 'archive', true)
         ->assertSet('pendingCount', 1)->call('executePendingAction')->assertHasNoErrors();
     expect($draft->fresh()->trashed())->toBeTrue()->and($published->fresh()->trashed())->toBeFalse();
     Livewire::test(ContentTable::class, ['resource' => 'cards'])
@@ -387,7 +387,7 @@ it('uses the real PowerGrid date event state for inclusive filtered actions', fu
     Content::whereKey($inside->id)->update(['updated_at' => '2026-10-25 23:59:59']);
     Content::whereKey($outside->id)->update(['updated_at' => '2026-10-26 00:00:00']);
     Livewire::test(ContentTable::class, ['resource' => 'cards'])
-        ->call('datePickerChanged', ['2026-10-25', '2026-10-25'], 'cms_contents.updated_at', '2026-10-25 to 2026-10-25', 'Diperbarui', 'date', 'UTC', 'Y-m-d')
+        ->call('datePickerChanged', 'cms_contents.updated_at', ['2026-10-25', '2026-10-25'], '2026-10-25 to 2026-10-25', 'Diperbarui', 'date', 'UTC', 'Y-m-d')
         ->assertSee('Inside Range')->assertDontSee('Outside Range')
         ->call('prepareBulkAction', 'archive', true)->assertSet('pendingCount', 1)
         ->assertSet('pendingFilters.date_from', '2026-10-25')->assertSet('pendingFilters.date_to', '2026-10-25')
@@ -401,8 +401,8 @@ it('shows comment content and post context and preserves its filtered moderation
     Comment::create(['content_id' => $post->id, 'author_name' => 'Pengunjung', 'author_email' => 'reader@example.test', 'body' => 'Komentar yang perlu ditinjau', 'status' => 'pending']);
     Livewire::test(ContentTable::class, ['resource' => 'comments'])
         ->assertSee('Pengunjung')->assertSee('Pengumuman')->assertSee('Komentar yang perlu ditinjau')
-        ->set('filters.input_text.cms_comments.body', 'perlu ditinjau')
-        ->set('filters.select.cms_comments.content_id', (string) $post->id)
+        ->set('filters.body_excerpt', ['type' => 'input_text', 'value' => 'perlu ditinjau'])
+        ->set('filters.content_name', ['type' => 'select', 'value' => (string) $post->id])
         ->call('prepareBulkAction', 'archive', true)->assertSet('pendingCount', 1)
         ->assertSet('pendingFilters.body', 'perlu ditinjau')->assertSet('pendingFilters.content_id', (string) $post->id);
 });
@@ -439,10 +439,10 @@ it('bounds visible and bulk text search equally and discards unknown column filt
     $this->cmsManager->save($this->cmsActor, CmsResource::Cards, ['name' => str_repeat('A', 100).' Card', 'status' => 'draft']);
     Livewire::test(ContentTable::class, ['resource' => 'cards'])
         ->set('search', str_repeat('A', 150))->assertSet('search', str_repeat('A', 100))
-        ->set('filters.input_text.cms_contents.name', str_repeat('A', 150))
-        ->assertSet('filters.input_text.cms_contents.name', str_repeat('A', 100))
-        ->set('filters.select.nonexistent.secret', 'forged')->assertOk()
-        ->assertSet('filters.select.nonexistent.secret', null)
+        ->set('filters.name', ['type' => 'input_text', 'value' => str_repeat('A', 150)])
+        ->assertSet('filters.name.value', str_repeat('A', 100))
+        ->set('filters.unknown_column', ['type' => 'select', 'value' => 'forged'])->assertOk()
+        ->assertSet('filters.unknown_column', null)
         ->call('prepareBulkAction', 'archive', true)->assertSet('pendingCount', 1)
         ->assertSet('pendingFilters.search', str_repeat('A', 100))->assertSet('pendingFilters.name', str_repeat('A', 100));
 });
@@ -453,9 +453,9 @@ it('rejects malformed table enum number date sort and unbounded page size before
     expect(ActivityLog::where('action_key', 'cms.cards.browse_failed')->where('client_login_id', $this->cmsActor->id)
         ->where('metadata->outcome', 'validation_failed')->count())->toBe(1);
 })->with([
-    ['filters.select.cms_contents.status', 'unknown-status'],
-    ['filters.number.cms_contents.position.start', 'not-a-number'],
-    ['filters.date.cms_contents.updated_at', ['start' => 'not-a-date', 'end' => 'not-a-date']],
+    ['filters.status_label', ['type' => 'select', 'value' => 'unknown-status']],
+    ['filters.position', ['type' => 'number', 'value' => ['start' => 'not-a-number']]],
+    ['filters.updated_label', ['type' => 'date', 'value' => ['start' => 'not-a-date', 'end' => 'not-a-date']]],
     ['sortField', 'starter_client_logins.password'],
     ['setUp.footer.perPage', 0],
 ]);
@@ -567,7 +567,7 @@ it('matches secondary post categories and rejects a changed filtered selection e
     $second = $this->cmsManager->save($this->cmsActor, CmsResource::PostCategories, ['name' => 'Science', 'status' => 'active']);
     $one = $this->cmsManager->save($this->cmsActor, CmsResource::Posts, ['title' => 'Matching post', 'status' => 'draft', 'category_ids' => [$first->id, $second->id]]);
     $two = $this->cmsManager->save($this->cmsActor, CmsResource::Posts, ['title' => 'Other post', 'status' => 'published']);
-    Livewire::test(ContentTable::class, ['resource' => 'posts'])->set('filters.select.cms_contents.category_id', $second->id)->assertSee('Matching post')->assertDontSee('Other post');
+    Livewire::test(ContentTable::class, ['resource' => 'posts'])->set('filters.category_name', ['type' => 'select', 'value' => $second->id])->assertSee('Matching post')->assertDontSee('Other post');
     $actions = app(CmsPostActions::class);
     $categoryScope = $actions->prepare($this->cmsActor, [], ['category_id' => $second->id]);
     expect($categoryScope['ids'])->toBe([$one->id]);

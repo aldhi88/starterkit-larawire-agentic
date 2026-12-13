@@ -6,15 +6,12 @@
                 <div class="text-secondary">Atur identitas akun, role, dan status akun.</div>
             </div>
             <div class="col-auto">
-                <a href="{{ route('starter.settings', ['section' => 'users']) }}" class="btn" data-starter-navigate>
-                    @include('starter.templates.layouts.icon', ['name' => 'arrow-left', 'class' => 'icon-sm me-1'])
-                    Kembali ke Users
-                </a>
+                @include('starter-shared::components.back-link', ['backUrl' => route('starter.settings', ['section' => 'users']), 'backLabel' => 'Kembali ke Users'])
             </div>
         </div>
     </div>
 
-    <form wire:submit="save">
+    <form wire:submit="save" novalidate>
         <div class="row row-cards">
             <div class="col-xl-7" data-starter-region="identity-form">
                 <div class="card h-100">
@@ -107,15 +104,12 @@
                         </div>
                     </div>
                     <div class="card-footer" data-starter-region="page-actions">
-                        <div class="btn-list justify-content-end">
-                            <a href="{{ route('starter.settings', ['section' => 'users']) }}" class="btn" data-starter-navigate>
-                                @include('starter.templates.layouts.icon', ['name' => 'arrow-left', 'class' => 'icon-sm me-1'])
-                                Batal dan Kembali
-                            </a>
+                        <div class="btn-list starter-settings-actions">
                             <button type="submit" class="btn btn-primary">
                                 @include('starter.templates.layouts.icon', ['name' => 'check', 'class' => 'icon-sm me-1'])
                                 Simpan User
                             </button>
+                            @include('starter-shared::components.back-link', ['backUrl' => route('starter.settings', ['section' => 'users']), 'backLabel' => 'Kembali'])
                         </div>
                     </div>
                 </div>

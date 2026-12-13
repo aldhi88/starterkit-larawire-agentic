@@ -1,11 +1,10 @@
 @php($position = $position ?? 'bottom')
-@php($records = $this->records)
 
-<footer id="pg-footer-{{ $position }}" class="{{ theme_style($theme, 'footer.footer') }} starter-pg-footer-{{ $position }}">
+<footer id="pg-footer-{{ $tableName }}-{{ $position }}" class="starter-pg-footer vuexy-grid-footer starter-pg-footer-{{ $position }}">
     <div class="starter-pg-footer-left">
         @if (filled(data_get($setUp, 'footer.perPage')) && count(data_get($setUp, 'footer.perPageValues')) > 1)
             <label class="starter-pg-per-page d-flex align-items-center gap-2">
-                <select wire:model.live="setUp.footer.perPage" class="form-select {{ theme_style($theme, 'footer.select') }}">
+                <select wire:model.live="setUp.footer.perPage" class="form-select form-select-sm w-auto">
                     @foreach (data_get($setUp, 'footer.perPageValues') as $value)
                         <option value="{{ $value }}">{{ $value == 0 ? 'Semua' : $value }}</option>
                     @endforeach

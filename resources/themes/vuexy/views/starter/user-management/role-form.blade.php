@@ -1,6 +1,6 @@
 @php
     $appTotal = $modules->count();
-    $selectedModuleIds = collect($roleForm['module_ids'])->map(fn ($id): string => (string) $id)->all();
+    $selectedModuleIds = collect($effectiveIds)->map(fn ($id): string => (string) $id)->all();
     $isSuperuserRole = $selectedRole?->isSuperuser() ?? false;
     $grantedAppCount = $isSuperuserRole
         ? $appTotal
@@ -17,15 +17,26 @@
         ->map(fn ($appModules): string => 'app-'.($appModules->first()?->app_id ?? 'none'))
         ->values()
         ->all();
+    $moduleIndex = $modules->mapWithKeys(fn ($group, $appName) => [
+        'app-'.$group->first()->app_id => $group->mapWithKeys(fn ($module) => [
+            $module->id => mb_strtolower(implode(' ', [$appName, $module->name, $module->code, $module->desc])),
+        ]),
+    ]);
     $isCreating = $roleId === null;
 @endphp
 
 <div
     x-data="{
         moduleAppKeys: @js($moduleAppKeys),
-        expandedModuleApps: [],
+        moduleIndex: @js($moduleIndex),
+        search: '',
+        get term() { return this.search.trim().toLowerCase(); },
+        matchesApp(key) {
+            return !this.term || Object.values(this.moduleIndex[key]).some(text => text.includes(this.term));
+        },
+        expandedModuleApps: @js($moduleAppKeys),
         isModuleAppExpanded(appKey) {
-            return this.expandedModuleApps.includes(appKey);
+            return !!this.term || this.expandedModuleApps.includes(appKey);
         },
         allModuleAppsExpanded() {
             return this.moduleAppKeys.length > 0
@@ -48,34 +59,30 @@
             <div class="col min-w-0">
                 <h2 class="page-title">{{ $isCreating ? 'Tambah Role' : ($isSuperuserRole ? 'Detail Role' : 'Edit Role') }}</h2>
                 <div class="text-secondary mt-1">
-                    {{ $isCreating ? 'Buat identitas role, pilih akses module, lalu tentukan halaman awal.' : 'Kelola identitas dan cakupan akses role pada halaman khusus ini.' }}
+                    {{ $isCreating ? 'Isi identitas role, lalu atur akses modulnya.' : 'Kelola identitas dan cakupan akses role pada halaman khusus ini.' }}
                 </div>
             </div>
             <div class="col-12 col-md-auto align-self-md-end">
-                <div class="btn-list">
-                    <a href="{{ route('starter.settings', ['section' => 'roles']) }}" class="btn" data-starter-navigate>
-                        @include('starter.templates.layouts.icon', ['name' => 'arrow-left', 'class' => 'icon-sm me-1'])
-                        Batal dan Kembali
-                    </a>
+                <div class="btn-list starter-settings-actions">
                     @if (! $isSuperuserRole)
                         <button type="submit" form="role-form" class="btn btn-primary">
                             @include('starter.templates.layouts.icon', ['name' => 'check', 'class' => 'icon-sm me-1'])
                             {{ $isCreating ? 'Simpan Role' : 'Simpan Perubahan' }}
                         </button>
                     @endif
+                    @include('starter-shared::components.back-link', ['backUrl' => route('starter.settings', ['section' => 'roles']), 'backLabel' => 'Kembali'])
                 </div>
             </div>
         </div>
     </div>
 
-    <form id="role-form" wire:submit="save">
+    <form id="role-form" wire:submit="save" novalidate style="--starter-access-accent: var(--bs-primary);">
         <div class="row g-3 align-items-start" data-role-form-layout="split">
             <div class="col-12 col-xl-5" data-role-identity-panel data-starter-region="identity-form">
                 <div class="card position-xl-sticky starter-sticky-card">
                     <div class="card-header">
                         <div>
                             <h3 class="card-title">Identitas Role</h3>
-                            <p class="card-subtitle">Informasi dasar dan ringkasan cakupan akses role.</p>
                         </div>
                         @if ($roleId && ! $isSuperuserRole)
                             <div class="card-actions">
@@ -87,47 +94,47 @@
                         @endif
                     </div>
                     <div class="card-body">
-                        <div class="rounded border bg-body-tertiary p-3 mb-4" data-role-form-summary>
-                            <div class="d-flex align-items-center gap-3 min-w-0">
-                                <span class="avatar {{ $isSuperuserRole ? 'bg-label-danger' : 'bg-label-primary' }}" data-role-summary-avatar>
-                                    @include('starter.templates.layouts.icon', ['name' => $isSuperuserRole ? 'shield-check' : 'shield-lock', 'class' => 'icon'])
-                                </span>
-                                <div class="min-w-0">
-                                    <div class="fw-semibold text-truncate">
-                                        {{ filled($roleForm['name']) ? $roleForm['name'] : 'Role Baru' }}
-                                    </div>
-                                    <div class="small text-secondary font-monospace text-truncate">
-                                        {{ filled($roleForm['code']) ? $roleForm['code'] : 'kode_role' }}
+                        @unless ($isCreating)
+                            <div class="rounded border bg-body-tertiary p-3 mb-4" data-role-form-summary>
+                                <div class="d-flex align-items-center gap-3 min-w-0">
+                                    <span class="avatar {{ $isSuperuserRole ? 'bg-label-danger' : 'bg-label-primary' }}" data-role-summary-avatar>
+                                        @include('starter.templates.layouts.icon', ['name' => $isSuperuserRole ? 'shield-check' : 'shield-lock', 'class' => 'icon'])
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold text-truncate">
+                                            {{ filled($roleForm['name']) ? $roleForm['name'] : 'Role Baru' }}
+                                        </div>
+                                        <div class="small text-secondary font-monospace text-truncate">
+                                            {{ filled($roleForm['code']) ? $roleForm['code'] : 'kode_role' }}
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
-                                @if ($isSuperuserRole)
-                                    <span class="badge bg-label-danger">Role Sistem</span>
-                                @elseif ($isCreating)
-                                    <span class="badge bg-label-secondary">Belum Disimpan</span>
-                                @else
-                                    <span class="badge bg-label-success">Role Aktif</span>
-                                @endif
-                                <span class="badge bg-label-primary">
-                                    {{ \Aldhi88\StarterKit\Support\Starter\StarterNumber::decimal($grantedAppCount) }} app · {{ \Aldhi88\StarterKit\Support\Starter\StarterNumber::decimal($grantedModuleCount) }} module
-                                </span>
-                                @if ($roleForm['can_manage_settings'])
-                                    <span class="badge bg-label-info">
-                                        @include('starter.templates.layouts.icon', ['name' => 'settings', 'class' => 'icon-sm me-1'])
-                                        Pengaturan
-                                    </span>
-                                @endif
-                                @if ($roleForm['can_view_logs'])
+                                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                                    @if ($isSuperuserRole)
+                                        <span class="badge bg-label-danger">Role Sistem</span>
+                                    @else
+                                        <span class="badge bg-label-success">Role Aktif</span>
+                                    @endif
                                     <span class="badge bg-label-primary">
-                                        @include('starter.templates.layouts.icon', ['name' => 'history', 'class' => 'icon-sm me-1'])
-                                        Log Aktivitas
+                                        {{ \Aldhi88\StarterKit\Support\Starter\StarterNumber::decimal($grantedAppCount) }} app · {{ \Aldhi88\StarterKit\Support\Starter\StarterNumber::decimal($grantedModuleCount) }} modul
                                     </span>
-                                @endif
-                                <span class="badge bg-label-secondary">{{ \Aldhi88\StarterKit\Support\Starter\StarterNumber::decimal($assignedUserCount) }} user</span>
+                                    @if ($roleForm['can_manage_settings'])
+                                        <span class="badge bg-label-info">
+                                            @include('starter.templates.layouts.icon', ['name' => 'settings', 'class' => 'icon-sm me-1'])
+                                            Pengaturan
+                                        </span>
+                                    @endif
+                                    @if ($roleForm['can_view_logs'])
+                                        <span class="badge bg-label-primary">
+                                            @include('starter.templates.layouts.icon', ['name' => 'history', 'class' => 'icon-sm me-1'])
+                                            Log Aktivitas
+                                        </span>
+                                    @endif
+                                    <span class="badge bg-label-secondary">{{ \Aldhi88\StarterKit\Support\Starter\StarterNumber::decimal($assignedUserCount) }} user</span>
+                                </div>
                             </div>
-                        </div>
+                        @endunless
 
                         <div class="row g-3 mb-4">
                             <div class="col-12">
@@ -223,7 +230,7 @@
                                 @if ($isSuperuserRole)
                                     Role bawaan Superuser memiliki akses penuh dan hanya dapat dilihat.
                                 @else
-                                    Akses sistem berdiri sendiri dari akses module. Halaman awal wajib dipilih untuk setiap app yang diberikan.
+                                    Hak pengaturan dan log berlaku di luar pilihan modul.
                                 @endif
                             </div>
                         </div>
@@ -235,8 +242,7 @@
                 <div class="card position-xl-sticky starter-sticky-card">
                     <div class="card-header d-flex align-items-center">
                         <div class="flex-grow-1 starter-min-width-zero">
-                            <h3 class="card-title text-truncate">Akses Module dan Halaman Awal</h3>
-                            <p class="card-subtitle text-wrap">Pilih module per app, kemudian tentukan halaman pertama setelah login.</p>
+                            <h3 class="card-title">Akses modul</h3>
                         </div>
                         <div class="card-actions ms-3 flex-shrink-0">
                             <span class="d-inline-flex align-items-center justify-content-center px-2 py-1 rounded border {{ $isSuperuserRole ? 'border-success bg-label-success' : 'border-primary bg-label-primary' }} text-nowrap starter-access-badge">
@@ -245,12 +251,16 @@
                         </div>
                     </div>
 
+                    @unless ($isSuperuserRole)
+                        @include('starter-shared::components.role-group-picker')
+                    @endunless
+                    @if ($isSuperuserRole || $accessMode === 'direct')
                     <div class="card-body border-bottom py-3">
                         <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
-                            <div class="text-secondary small">
-                                Buka app untuk melihat module dan pilihan halaman awal.
-                            </div>
-                            <button type="button" class="btn btn-link btn-sm p-0 ms-sm-auto text-decoration-none" x-on:click="toggleAllModuleApps()">
+                            <input class="form-control starter-module-search" type="search" placeholder="Cari modul, kode, atau aplikasi…"
+                                aria-label="Cari modul" x-model.debounce.150ms="search" @keydown.enter.prevent
+                                @input="document.getElementById('role-module-access').scrollTop = 0">
+                            <button type="button" class="btn btn-link btn-sm p-0 ms-sm-auto text-decoration-none" x-show="!term" x-on:click="toggleAllModuleApps()">
                                 <span x-show="! allModuleAppsExpanded()">@include('starter.templates.layouts.icon', ['name' => 'chevron-down', 'class' => 'icon-sm me-1'])</span>
                                 <span x-show="allModuleAppsExpanded()" x-cloak>@include('starter.templates.layouts.icon', ['name' => 'chevron-up', 'class' => 'icon-sm me-1'])</span>
                                 <span x-text="allModuleAppsExpanded() ? 'Tutup semua app' : 'Buka semua app'">Buka semua app</span>
@@ -259,6 +269,7 @@
                     </div>
 
                     <div class="accordion accordion-inverted" id="role-module-access">
+                        <div class="text-secondary p-3" x-cloak x-show="term && !moduleAppKeys.some(key => matchesApp(key))">Modul tidak ditemukan.</div>
                         @forelse ($modules as $appName => $appModules)
                             @php
                                 $grantedAppModules = $isSuperuserRole
@@ -271,24 +282,24 @@
                                 $appAccordionId = 'role-app-modules-'.$appKey;
                             @endphp
 
-                            <div class="accordion-item" wire:key="role-app-modules-{{ $appKey }}">
+                            <div class="accordion-item" wire:key="role-app-modules-{{ $appKey }}" x-show="matchesApp(@js($appKey))">
                                 <div class="accordion-header">
                                     <button
                                         class="accordion-button"
                                         type="button"
-                                        x-on:click="toggleModuleApp(@js($appKey))"
+                                        x-bind:disabled="!!term" x-on:click="toggleModuleApp(@js($appKey))"
                                         x-bind:class="{ collapsed: ! isModuleAppExpanded(@js($appKey)) }"
                                         x-bind:aria-expanded="isModuleAppExpanded(@js($appKey))"
                                         aria-controls="{{ $appAccordionId }}"
                                     >
                                         <span class="me-auto">
                                             <span class="d-block fw-semibold">{{ $appName }}</span>
-                                            <span class="d-block small text-secondary">{{ \Aldhi88\StarterKit\Support\Starter\StarterNumber::decimal($appModules->count()) }} module tersedia</span>
+                                            <span class="d-block small text-secondary">{{ \Aldhi88\StarterKit\Support\Starter\StarterNumber::decimal($appModules->count()) }} modul tersedia</span>
                                         </span>
                                         <span class="badge {{ $grantedAppModules > 0 ? 'bg-label-primary' : 'bg-label-secondary' }}">
-                                            {{ \Aldhi88\StarterKit\Support\Starter\StarterNumber::decimal($grantedAppModules) }} / {{ \Aldhi88\StarterKit\Support\Starter\StarterNumber::decimal($appModules->count()) }} module
+                                            {{ \Aldhi88\StarterKit\Support\Starter\StarterNumber::decimal($grantedAppModules) }} / {{ \Aldhi88\StarterKit\Support\Starter\StarterNumber::decimal($appModules->count()) }} modul
                                         </span>
-                                        <div class="accordion-button-toggle">
+                                        <div class="accordion-button-toggle d-none">
                                             @include('starter.templates.layouts.icon', ['name' => 'chevron-down', 'class' => 'icon-1'])
                                         </div>
                                     </button>
@@ -300,14 +311,14 @@
                                     x-bind:class="{ show: isModuleAppExpanded(@js($appKey)) }"
                                 >
                                     <div class="accordion-body">
-                                        <div class="vstack gap-3">
+                                        <div class="starter-module-grid">
                                             @foreach ($appModules as $module)
                                                 @php
                                                     $moduleGranted = $isSuperuserRole || in_array((string) $module->id, $selectedModuleIds, true);
                                                     $moduleLandingMenus = $moduleGranted ? $module->menus : collect();
                                                 @endphp
 
-                                                <div class="form-check mb-0" wire:key="role-module-{{ $module->id }}">
+                                                <div class="form-check mb-0" wire:key="role-module-{{ $module->id }}" x-show="moduleIndex[@js($appKey)][{{ $module->id }}].includes(term)">
                                                     <input
                                                         type="checkbox"
                                                         class="form-check-input"
@@ -322,9 +333,9 @@
                                                             <span class="fw-semibold">{{ $module->name }}</span>
                                                             <span class="small text-secondary font-monospace">{{ $module->code }}</span>
                                                         </span>
-                                                        <span class="d-block small text-secondary">
-                                                            {{ filled($module->desc) ? $module->desc : 'Belum ada deskripsi.' }}
-                                                        </span>
+                                                        @if (filled($module->desc))
+                                                            <span class="d-block small text-secondary starter-module-desc" title="{{ $module->desc }}">{{ $module->desc }}</span>
+                                                        @endif
                                                     </label>
 
                                                     @if ($moduleGranted && $appId)
@@ -339,7 +350,7 @@
                                                                         @disabled($isSuperuserRole)
                                                                     >
                                                                     <span class="form-check-label small">
-                                                                        Jadikan <span class="fw-semibold">{{ $menu->label }}</span> sebagai halaman awal
+                                                                        Halaman awal · <span class="fw-semibold">{{ $menu->label }}</span>
                                                                     </span>
                                                                 </label>
                                                             @empty
@@ -362,13 +373,24 @@
                         @endforelse
                     </div>
 
+                    @elseif ($effectiveIds)
+                        <div class="card-body">
+                            <h4 class="card-title mb-3">Halaman awal</h4>
+                            @include('starter-shared::components.group-landings', [
+                                'appModules' => $modules->flatten(1)->whereIn('id', $effectiveIds)->groupBy('app_id'),
+                                'field' => 'roleForm.landing_menu_ids',
+                                'showModuleNames' => false,
+                            ])
+                        </div>
+                    @endif
+                    @error('roleAccess') <div class="text-danger small px-3 py-2" role="alert">{{ $message }}</div> @enderror
                     @error('roleForm.module_ids.*') <div class="text-danger small px-3 py-2">{{ $message }}</div> @enderror
 
                     <div class="card-footer position-sticky bottom-0 z-2 bg-body shadow-sm" data-starter-region="page-actions">
                         <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
-                            <div class="text-secondary small">
-                                {{ $isSuperuserRole ? 'Role sistem hanya dapat dilihat.' : 'Pastikan setiap app memiliki halaman awal sebelum disimpan.' }}
-                            </div>
+                            @if ($isSuperuserRole)
+                                <div class="text-secondary small">Role sistem hanya dapat dilihat.</div>
+                            @endif
                             <div class="d-flex flex-nowrap gap-2 ms-sm-auto">
                                 @if (! $isSuperuserRole)
                                     <button type="submit" class="btn btn-primary">

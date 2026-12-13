@@ -38,7 +38,7 @@
                 <p class="mb-6 text-body-secondary">@yield('message')</p>
             </div>
             <div data-starter-region="primary-action">
-                <a href="{{ rtrim((string) config('app.url'), '/') ?: '/' }}" class="btn btn-primary">Kembali ke Beranda</a>
+                @include('starter-shared::components.back-link', ['backUrl' => rtrim((string) config('app.url'), '/') ?: '/', 'backLabel' => 'Kembali ke Beranda', 'backNavigate' => false])
             </div>
             <div class="text-body-secondary small mt-4" data-starter-region="status-metadata">Kode error: {{ $errorCode }}</div>
         </div>

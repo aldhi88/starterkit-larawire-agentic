@@ -60,6 +60,18 @@ class ClientRole extends Model
             ->withTimestamps();
     }
 
+    /** @return BelongsToMany<ModuleGroup, $this> */
+    public function moduleGroups(): BelongsToMany
+    {
+        return $this->belongsToMany(ModuleGroup::class, 'starter_role_groups')->withTimestamps();
+    }
+
+    /** @return BelongsToMany<AppMod, $this> */
+    public function savedDirectModules(): BelongsToMany
+    {
+        return $this->belongsToMany(AppMod::class, 'starter_role_direct_modules')->withTimestamps();
+    }
+
     /**
      * Get app default page menus configured for this role.
      */

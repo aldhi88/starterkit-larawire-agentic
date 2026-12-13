@@ -13,7 +13,13 @@
             <li>
                 <button type="button" class="dashcode-table-dropdown-item" wire:click="$dispatch('starter-user-reset-request', { id: {{ $row->id }} })" role="menuitem">
                     @include('starter.templates.layouts.icon', ['name' => 'lock', 'class' => 'dashcode-table-dropdown-icon'])
-                    <span>Reset password</span>
+                    <span>Reset password via email</span>
+                </button>
+            </li>
+            <li>
+                <button type="button" class="dashcode-table-dropdown-item" wire:click="$dispatch('starter-user-manual-reset-request', { id: {{ $row->id }} })" role="menuitem">
+                    @include('starter.templates.layouts.icon', ['name' => 'lock', 'class' => 'dashcode-table-dropdown-icon'])
+                    <span>Reset password manual</span>
                 </button>
             </li>
             @if ($row->hasTwoFactorAuthenticationEnabled())

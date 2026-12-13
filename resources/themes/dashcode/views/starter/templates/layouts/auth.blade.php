@@ -68,10 +68,7 @@
 
                         @if (($title ?? null) !== 'Layar Dikunci')
                             <div class="mt-6 text-center">
-                                <a href="{{ route('landing') }}" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-primary-500" data-starter-navigate>
-                                    @include('starter.templates.layouts.icon', ['name' => 'arrow-left'])
-                                    Kembali ke landing page
-                                </a>
+                                @include('starter-shared::components.back-link', ['backUrl' => route('landing'), 'backLabel' => 'Kembali ke landing page'])
                             </div>
                         @endif
                     </div>

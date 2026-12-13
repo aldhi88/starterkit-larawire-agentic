@@ -4,15 +4,12 @@
                 <h2 class="page-title">{{ $userLoginId ? 'Edit User' : 'Tambah User' }}</h2>
                 <div class="text-secondary">Atur identitas akun, role, dan status akun.</div>
             </div>
-            <div>
-                <a href="{{ route('starter.settings', ['section' => 'users']) }}" class="btn btn-secondary" data-starter-navigate>
-                    @include('starter.templates.layouts.icon', ['name' => 'arrow-left', 'class' => 'icon-sm'])
-                    Kembali ke Users
-                </a>
+            <div class="ml-auto">
+                @include('starter-shared::components.back-link', ['backUrl' => route('starter.settings', ['section' => 'users']), 'backLabel' => 'Kembali ke Users'])
             </div>
     </div>
 
-    <form wire:submit="save">
+    <form wire:submit="save" novalidate>
         <div class="dashcode-form-layout">
             <div data-starter-region="identity-form">
                 <div class="card dashcode-full-height">
@@ -113,15 +110,12 @@
                         </div>
                     </div>
                     <div class="card-footer" data-starter-region="page-actions">
-                        <div class="dashcode-actions">
-                            <a href="{{ route('starter.settings', ['section' => 'users']) }}" class="btn btn-secondary" data-starter-navigate>
-                                @include('starter.templates.layouts.icon', ['name' => 'arrow-left', 'class' => 'icon-sm'])
-                                Batal dan Kembali
-                            </a>
+                        <div class="dashcode-actions starter-settings-actions">
                             <button type="submit" class="btn btn-primary">
                                 @include('starter.templates.layouts.icon', ['name' => 'check', 'class' => 'icon-sm'])
                                 Simpan User
                             </button>
+                            @include('starter-shared::components.back-link', ['backUrl' => route('starter.settings', ['section' => 'users']), 'backLabel' => 'Kembali'])
                         </div>
                     </div>
                 </div>

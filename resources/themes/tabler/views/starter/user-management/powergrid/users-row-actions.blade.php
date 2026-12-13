@@ -8,7 +8,10 @@
         </li>
         @if (! (bool) $row->role_is_system && $row->role_code !== 'superuser')
             <li>
-                <button type="button" role="menuitem" class="dropdown-item" wire:click="$dispatch('starter-user-reset-request', { id: {{ $row->id }} })">Reset password</button>
+                <button type="button" role="menuitem" class="dropdown-item" wire:click="$dispatch('starter-user-reset-request', { id: {{ $row->id }} })">Reset password via email</button>
+            </li>
+            <li>
+                <button type="button" role="menuitem" class="dropdown-item" wire:click="$dispatch('starter-user-manual-reset-request', { id: {{ $row->id }} })">Reset password manual</button>
             </li>
             @if ($row->hasTwoFactorAuthenticationEnabled())
                 <li>

@@ -2,6 +2,7 @@
 
 namespace Aldhi88\StarterKit\Livewire\Cms;
 
+use Aldhi88\StarterKit\Livewire\Concerns\UsesStarterTable;
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
 use Aldhi88\StarterKit\Services\Cms\CmsManager;
 use Aldhi88\StarterKit\Services\Cms\CmsPostActions;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View as ViewFactory;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -31,6 +33,8 @@ use PowerComponents\LivewirePowerGrid\PowerGridFields;
 
 class ContentTable extends PowerGridComponent
 {
+    use UsesStarterTable;
+
     #[Locked]
     public string $resource = 'posts';
 
@@ -111,7 +115,7 @@ class ContentTable extends PowerGridComponent
 
     private bool $normalizationFailed = false;
 
-    public function boot(CmsManager $manager, AuthenticatedLoginService $authenticatedLogins, CmsPostActions $postActions): void
+    public function bootUsesStarterTable(CmsManager $manager, AuthenticatedLoginService $authenticatedLogins, CmsPostActions $postActions): void
     {
         $this->manager = $manager;
         $this->authenticatedLogins = $authenticatedLogins;
@@ -128,7 +132,6 @@ class ContentTable extends PowerGridComponent
             $this->sortDirection = 'asc';
         }
         parent::mount();
-        $this->theme['layout']['header'] = 'starter.cms.powergrid.header';
         $this->normalizeTableState();
         $this->clearSelection();
     }
@@ -139,8 +142,8 @@ class ContentTable extends PowerGridComponent
         $this->persist(['filters', 'sorting'], $this->tableName.($this->resource === 'post_categories' && StarterTheme::key() === 'tabler' ? '-hierarchy' : ''));
 
         return [
-            PowerGrid::header()->includeViewOnTop('starter.cms.powergrid.toolbar'),
-            PowerGrid::footer()->showPerPage(10, [10, 25, 50, 100])->showRecordCount(),
+            'header' => PowerGrid::header()->includeViewOnTop('starter.cms.powergrid.toolbar'),
+            'footer' => PowerGrid::footer()->showPerPage(10, [10, 25, 50, 100])->showRecordCount(),
         ];
     }
 
@@ -222,28 +225,28 @@ class ContentTable extends PowerGridComponent
         $statuses = $this->cmsResource()->statusOptions();
 
         return PowerGrid::fields()->add('id')
-            ->add('name', fn (Model $row): string => $this->resource === 'post_categories' && StarterTheme::key() === 'tabler'
-                ? view(StarterTheme::viewName('starter.cms.powergrid.category-name'), ['category' => $row, 'reorderable' => $this->categoryRowsReorderable()])->render()
+            ->add('name', fn (Model $row): string|HtmlString => $this->resource === 'post_categories' && StarterTheme::key() === 'tabler'
+                ? new HtmlString(view(StarterTheme::viewName('starter.cms.powergrid.category-name'), ['category' => $row, 'reorderable' => $this->categoryRowsReorderable()])->render())
                 : (in_array($this->resource, ['posts', 'pages'], true) && $row->getAttribute('deleted_at') === null
-                    ? ViewFactory::make('starter-shared::cms.title-link', ['row' => $row, 'kind' => $this->cmsResource()->kind()])->render()
-                    : e((string) $row->getAttribute('name'))))
-            ->add('category_name', function (Model $row): string {
+                    ? new HtmlString(ViewFactory::make('starter-shared::cms.title-link', ['row' => $row, 'kind' => $this->cmsResource()->kind()])->render())
+                    : (string) $row->getAttribute('name')))
+            ->add('category_name', function (Model $row): string|HtmlString {
                 $label = $this->resource === 'posts' && $row->relationLoaded('categories')
                     ? ($row->getRelation('categories')->pluck('name')->implode(', ') ?: ($row->getAttribute('category_name') ?: 'Tanpa kategori'))
                     : (string) $row->getAttribute('category_name');
 
                 return $this->resource === 'posts' && StarterTheme::key() === 'tabler' && $row->getAttribute('deleted_at') === null
-                    ? view(StarterTheme::viewName('starter.cms.powergrid.post-categories'), ['row' => $row, 'label' => $label])->render()
-                    : e($label);
+                    ? new HtmlString(view(StarterTheme::viewName('starter.cms.powergrid.post-categories'), ['row' => $row, 'label' => $label])->render())
+                    : $label;
             })
-            ->add('card_preset_label', fn (Model $row): string => e(CmsCardPresets::all()[$row->getAttribute('card_preset') ?: 'free']['label'] ?? 'Bebas'))
+            ->add('card_preset_label', fn (Model $row): string => CmsCardPresets::all()[$row->getAttribute('card_preset') ?: 'free']['label'] ?? 'Bebas')
             ->add('usage_count', fn (Model $row): int => (int) $row->getAttribute('usage_count'))
             ->add('position')->add('deleted_at')
-            ->add('content_name', fn (Model $row): string => e((string) $row->getAttribute('content_name')))
-            ->add('body_excerpt', fn (Model $row): string => e(($row->getAttribute('parent_id') ? 'Balasan editor · ' : '').Str::limit((string) $row->getAttribute('body'), 160)))
-            ->add('status_label', fn (Model $row): string => in_array($this->resource, ['posts', 'pages'], true) && StarterTheme::key() === 'tabler'
-                ? view(StarterTheme::viewName('starter.cms.powergrid.post-status'), ['row' => $row])->render()
-                : ViewFactory::make('starter-shared::cms.status', ['row' => $row, 'resource' => $this->resource, 'statuses' => $statuses])->render())
+            ->add('content_name', fn (Model $row): string => (string) $row->getAttribute('content_name'))
+            ->add('body_excerpt', fn (Model $row): string => ($row->getAttribute('parent_id') ? 'Balasan editor · ' : '').Str::limit((string) $row->getAttribute('body'), 160))
+            ->add('status_label', fn (Model $row): HtmlString => in_array($this->resource, ['posts', 'pages'], true) && StarterTheme::key() === 'tabler'
+                ? new HtmlString(view(StarterTheme::viewName('starter.cms.powergrid.post-status'), ['row' => $row])->render())
+                : new HtmlString(ViewFactory::make('starter-shared::cms.status', ['row' => $row, 'resource' => $this->resource, 'statuses' => $statuses])->render()))
             ->add('published_label', fn (Model $row): string => $row->getAttribute('published_at') ? CmsTime::forTable($row->getAttribute('published_at')) : '—')
             ->add('updated_label', function (Model $row): string {
                 $updatedAt = $row->getAttribute('updated_at');
@@ -268,7 +271,13 @@ class ContentTable extends PowerGridComponent
             Column::action('Aksi'),
             Column::make($this->resource === 'comments' ? 'Pengirim' : (in_array($this->resource, ['posts', 'pages'], true) ? 'Judul' : 'Nama'), 'name', $fields['name'])->searchable()->sortable(),
             $status,
+            Column::make('ID', 'id', $this->cmsResource()->table().'.id')->hidden(),
         ];
+
+        if ($this->resource === 'post_categories' && StarterTheme::key() === 'tabler') {
+            // PowerGrid only sorts fields declared in its column list, including the computed tree path.
+            $columns[] = Column::make('Urutan hierarki', 'hierarchy_order')->hidden();
+        }
 
         if (in_array($this->resource, ['post_categories', 'page_categories'], true)) {
             $columns[] = Column::make($this->resource === 'post_categories' ? 'Jumlah<br>Konten' : 'Jumlah<br>Halaman', 'usage_count')
@@ -360,8 +369,10 @@ class ContentTable extends PowerGridComponent
         $this->resetPage();
     }
 
-    public function updated(string $name, mixed $value): void
+    public function updated(string $name): void
     {
+        parent::updated($name);
+
         if (str_starts_with($name, 'filters.') || str_starts_with($name, 'setUp.footer.') || in_array($name, ['search', 'archiveStatus', 'sortField', 'sortDirection'], true)) {
             $this->normalizeTableState();
             $this->clearSelection();
@@ -377,19 +388,19 @@ class ContentTable extends PowerGridComponent
 
     public function updatedPage(): void
     {
-        parent::updatedPage();
         $this->clearSelection();
     }
 
     #[On('pg:datePicker-{tableName}')]
-    public function datePickerChanged(array $selectedDates, string $field, string $dateStr, string $label, string $type, string $timezone = 'UTC', string $dateFormat = 'Y-m-d H:i'): void
+    public function datePickerChanged(mixed ...$params): void
     {
+        [$field, $selectedDates, $dateStr, $label, $type, $timezone, $dateFormat] = array_pad(array_values($params), 7, null);
         if (! isset($selectedDates[1])) {
             return;
         }
         $validator = Validator::make(['dates' => $selectedDates, 'field' => $field, 'type' => $type, 'dateStr' => $dateStr], [
             'dates' => ['required', 'array', 'size:2'], 'dates.*' => ['required', 'string', 'max:100', 'date'],
-            'field' => ['required', Rule::in([$this->cmsResource()->tableFields()['updated_at']])],
+            'field' => ['required', Rule::in(['updated_label', $this->cmsResource()->tableFields()['updated_at']])],
             'type' => ['required', Rule::in(['date'])], 'dateStr' => ['required', 'string', 'max:200'],
         ]);
         if ($validator->fails()) {
@@ -398,13 +409,15 @@ class ContentTable extends PowerGridComponent
             return;
         }
 
-        parent::datePickerChanged($selectedDates, $field, $dateStr, $label, $type, $timezone, $dateFormat);
+        parent::datePickerChanged($field, $selectedDates, $dateStr, $label, $type, $timezone, $dateFormat);
         $this->normalizeTableState();
         $this->clearSelection();
     }
 
     public function dehydrate(): void
     {
+        parent::dehydrate();
+
         $fingerprint = $this->browseFingerprint();
 
         if ($this->lastBrowseState !== $fingerprint) {
@@ -577,36 +590,31 @@ class ContentTable extends PowerGridComponent
         $fields = $this->cmsResource()->tableFields();
         $filters = [
             'search' => mb_substr(trim($this->search), 0, 100),
-            'name' => $this->filterValue('input_text', $fields['name']) ?? '',
-            'status' => $this->filterValue('select', $fields['status']) ?? '',
+            'name' => $this->filterValue($fields['name']) ?? '',
+            'status' => $this->filterValue($fields['status']) ?? '',
             'date_from' => $this->filterDate('start', $fields['updated_at']),
             'date_to' => $this->filterDate('end', $fields['updated_at']),
         ];
         if (isset($fields['category_id'])) {
-            $filters['category_id'] = $this->filterValue('select', $fields['category_id']);
+            $filters['category_id'] = $this->filterValue($fields['category_id']);
         }
         if (isset($fields['position']) && ! in_array($this->resource, ['posts', 'pages'], true)) {
-            $range = $this->filterValue('number', $fields['position']);
+            $range = $this->filterValue($fields['position']);
             $filters['position_min'] = data_get($range, 'start');
             $filters['position_max'] = data_get($range, 'end');
         }
 
         if ($this->cmsResource() === CmsResource::Comments) {
-            $filters['content_id'] = $this->filterValue('select', 'cms_comments.content_id');
-            $filters['body'] = $this->filterValue('input_text', 'cms_comments.body');
+            $filters['content_id'] = $this->filterValue('cms_comments.content_id');
+            $filters['body'] = $this->filterValue('cms_comments.body');
         }
 
         return $filters;
     }
 
-    private function filterValue(string $type, string $field): mixed
+    private function filterValue(string $field): mixed
     {
-        $values = $this->filters[$type] ?? [];
-        if (! is_array($values)) {
-            throw ValidationException::withMessages(['tableFilters' => 'Format filter tabel tidak valid.']);
-        }
-
-        return array_key_exists($field, $values) ? $values[$field] : data_get($values, $field);
+        return $this->filterRecord($field)['value'] ?? null;
     }
 
     private function normalizeTableState(): bool
@@ -652,30 +660,30 @@ class ContentTable extends PowerGridComponent
         $rules = [];
         $this->search = mb_substr(trim($this->search), 0, 100);
         foreach ($textFields as $index => $field) {
-            $value = $this->filterValue('input_text', $field);
-            $operator = $this->filterValue('input_text_options', $field);
+            $value = $this->filterValue($field);
+            $operator = $this->filterRecord($field)['op'] ?? null;
             $values['text_'.$index] = is_string($value) ? mb_substr($value, 0, 100) : $value;
             $values['operator_'.$index] = $operator;
             $rules['text_'.$index] = ['nullable', 'string', 'max:100'];
             $rules['operator_'.$index] = ['nullable', Rule::in(['contains'])];
             if ($value !== null) {
-                data_set($clean, 'input_text.'.$field, $values['text_'.$index]);
+                $clean[$this->filterBagKey($field)] = ['type' => 'input_text', 'value' => $values['text_'.$index]];
             }
-            if ($operator !== null) {
-                data_set($clean, 'input_text_options.'.$field, $operator);
+            if ($value !== null && $operator !== null) {
+                $clean[$this->filterBagKey($field)]['op'] = $operator;
             }
         }
         foreach ($selectFields as $index => $fieldRules) {
             $field = (string) $index;
             $key = 'select_'.count($values);
-            $values[$key] = $this->filterValue('select', $field);
+            $values[$key] = $this->filterValue($field);
             $rules[$key] = $fieldRules;
             if ($values[$key] !== null) {
-                data_set($clean, 'select.'.$field, $values[$key]);
+                $clean[$this->filterBagKey($field)] = ['type' => 'select', 'value' => $values[$key]];
             }
         }
         if (isset($fields['position']) && ! in_array($resource, [CmsResource::Posts, CmsResource::Pages], true)) {
-            $range = $this->filterValue('number', $fields['position']);
+            $range = $this->filterValue($fields['position']);
             if ($range !== null && ! is_array($range)) {
                 throw ValidationException::withMessages(['tableFilters' => 'Format rentang urutan tidak valid.']);
             }
@@ -683,11 +691,13 @@ class ContentTable extends PowerGridComponent
                 $values['number_'.$boundary] = data_get($range, $boundary);
                 $rules['number_'.$boundary] = ['nullable', 'integer', 'min:0', 'max:1000000'];
                 if ($values['number_'.$boundary] !== null) {
-                    data_set($clean, 'number.'.$fields['position'].'.'.$boundary, $values['number_'.$boundary]);
+                    $key = $this->filterBagKey($fields['position']);
+                    $clean[$key]['type'] = 'number';
+                    $clean[$key]['value'][$boundary] = $values['number_'.$boundary];
                 }
             }
         }
-        $dateRange = $this->filterValue('date', $fields['updated_at']);
+        $dateRange = $this->filterValue($fields['updated_at']);
         if ($dateRange !== null && ! is_array($dateRange)) {
             throw ValidationException::withMessages(['tableFilters' => 'Format rentang tanggal tidak valid.']);
         }
@@ -696,7 +706,7 @@ class ContentTable extends PowerGridComponent
             $rules['date_'.$boundary] = ['nullable', 'string', 'max:100', 'date'];
         }
         if (is_array($dateRange)) {
-            $clean['date'][$fields['updated_at']] = array_intersect_key($dateRange, array_flip(['start', 'end', 'formatted']));
+            $clean[$this->filterBagKey($fields['updated_at'])] = ['type' => 'date', 'value' => array_intersect_key($dateRange, array_flip(['start', 'end', 'formatted']))];
         }
         $values['archive'] = $this->archiveStatus;
         $rules['archive'] = ['required', Rule::in(['active', 'archived', 'all'])];
@@ -734,7 +744,7 @@ class ContentTable extends PowerGridComponent
 
     private function filterDate(string $boundary, string $field): ?string
     {
-        $value = data_get($this->filterValue('date', $field), $boundary);
+        $value = data_get($this->filterValue($field), $boundary);
 
         return filled($value) ? Carbon::parse($value)->format('Y-m-d') : null;
     }

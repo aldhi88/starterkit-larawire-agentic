@@ -290,6 +290,16 @@ project Laravel; `vendor/aldhi88/starterkit-larawire-agentic` bersifat read-only
 
 ## B. Instalasi
 
+### Upgrade dari 1.x ke 2.x
+
+DashCode, Tabler, dan Vuexy tetap tersedia dengan sidebar atau menu atas. Versi 2 memakai PowerGrid 7 dan memuat Tailwind khusus untuk tabel. Dashboard Bootstrap milik proyek tetap dapat digunakan.
+
+1. Di salinan lokal proyek, jalankan `composer require "aldhi88/starterkit-larawire-agentic:^2.0" --with-all-dependencies`. Jika proyek memasang PowerGrid secara langsung dengan batas versi 6, sesuaikan batas tersebut ke `^7.3` dalam perubahan yang sama.
+2. Tinjau tabel Livewire, tema PowerGrid kustom, dan salinan Blade yang dipublikasikan. Migrasikan API filter, format data, hook komponen, dan template PowerGrid 6 yang dikustom sesuai [panduan PowerGrid 7](https://livewire-powergrid.com/release-notes-and-upgrade/upgrade-guide.html). Untuk layout aplikasi yang dioverride, bandingkan pemuatan CSS dan JavaScript tabel dengan layout paket memakai `php artisan starter:views-status`.
+3. Jalankan `php artisan starter:sync` di lokal. Ini memasang aset dan migrasi grup modul serta urutan modul. Uji pencarian, filter, aksi baris, dan paginasi sebelum commit lockfile. Di production gunakan lockfile yang telah diuji dan `php artisan starter:deploy`.
+
+PowerGrid 7 memakai kunci sesi baru. Setelah upgrade, pengguna perlu memilih kembali filter dan urutan sortir tabel satu kali.
+
 ### Instalasi local pertama kali
 
 Persiapkan:
@@ -574,7 +584,7 @@ ulang package/starter yang bersaing tidak diizinkan. Komponen pihak ketiga tetap
 mengikuti lisensinya masing-masing; lihat
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Livewire minimum: **4.4.8** (perbaikan authorization advisory GHSA-mhf7-xp6r-6qrc).
+Livewire minimum: **4.4.12** (perbaikan authorization advisory GHSA-mhf7-xp6r-6qrc).
 
 Suara notifikasi default adalah **Ting tung jelas** dua nada, sekitar 2,2 detik
 termasuk peluruhan. Pilihan pengguna tetap tersimpan per akun dan dapat dipulihkan

@@ -30,10 +30,7 @@
                 {{ $slot }}
                 @if (($title ?? null) !== 'Layar Dikunci')
                     <div class="text-center mt-4">
-                        <a href="{{ route('landing') }}" class="link-primary d-inline-flex align-items-center gap-1" data-starter-navigate>
-                            @include('starter.templates.layouts.icon', ['name' => 'arrow-left', 'class' => 'icon-sm'])
-                            Kembali ke landing page
-                        </a>
+                        @include('starter-shared::components.back-link', ['backUrl' => route('landing'), 'backLabel' => 'Kembali ke landing page'])
                     </div>
                 @endif
                 <footer class="text-center mt-6" data-starter-region="page-footer">{{ now()->year }} © {{ config('app.name') }}</footer>

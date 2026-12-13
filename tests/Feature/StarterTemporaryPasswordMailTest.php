@@ -253,6 +253,32 @@ it('queues an encrypted temporary password after a superuser confirms reset', fu
     });
 });
 
+it('accepts a validated manual reset without sending temporary credentials', function (): void {
+    $mail = Mail::fake();
+    $admin = temporaryPasswordLogin(1, temporaryPasswordRole('superuser', true), 'superuser', 'admin@example.test');
+    $target = temporaryPasswordLogin(2, temporaryPasswordRole(), 'existing-user', 'dummy@example.test');
+    $logins = Mockery::mock(ClientLoginInterface::class);
+    $logins->shouldReceive('findForManagement')->twice()->with(2)->andReturn($target);
+    $logins->shouldReceive('updateUser')->once()->with($target, Mockery::on(fn (array $data): bool => $data['password'] === 'Manual123'
+        && $data['must_change_password'] === true
+        && $data['auth_version'] === 2
+        && $data['failed_login_count'] === 0
+        && $data['locked_until'] === null
+        && filled($data['remember_token'])
+    ))->andReturn($target);
+    $audit = Mockery::mock(AuditLogService::class);
+    $audit->shouldReceive('withinAction')->once()->andReturnUsing(fn ($key, $label, $callback) => $callback());
+    $audit->shouldReceive('recordSecurityEvent')->once()->with(
+        'auth.password_reset_by_admin', 'Password direset oleh administrator', $target, $admin,
+        ['must_change_password' => true, 'delivery' => 'manual'],
+    );
+    $service = temporaryPasswordUserService($logins, Mockery::mock(ClientRoleInterface::class), $audit, new TemporaryPasswordMailService($mail));
+
+    expect(fn () => $service->resetPassword($admin, 2, 'weak'))->toThrow(ValidationException::class);
+    $service->resetPassword($admin, 2, 'Manual123');
+    Mail::assertNothingOutgoing();
+});
+
 it('rolls back user creation when credential email cannot be queued', function (): void {
     Schema::create('temporary_password_creation_probe', function ($table): void {
         $table->id();

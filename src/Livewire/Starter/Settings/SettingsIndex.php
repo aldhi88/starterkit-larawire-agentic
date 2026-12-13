@@ -33,6 +33,11 @@ class SettingsIndex extends Component
     public function mount(): void
     {
         $section = (string) request()->query('section', 'roles');
+        if ($section === 'module-groups') {
+            $this->redirect(route('starter.settings', ['section' => 'modules']).'#module-groups');
+
+            return;
+        }
         $this->section = in_array($section, ['roles', 'users', 'modules', 'company', 'security', 'notifications'], true) ? $section : 'roles';
     }
 
@@ -76,6 +81,7 @@ class SettingsIndex extends Component
         $modules->save($this->moduleId, $this->moduleName, $this->moduleDescription === '' ? null : $this->moduleDescription);
         $this->cancelModuleEdit();
         $this->dispatch('pg:eventRefresh-starter-modules-table');
+        $this->dispatch('starter-module-labels-updated')->to(ModuleGroups::class);
         $this->dispatch('starter-toast', type: 'success', message: 'Modul berhasil diperbarui.');
     }
 

@@ -2,6 +2,8 @@
 
 namespace Aldhi88\StarterKit\Livewire\Starter\Settings;
 
+use Aldhi88\StarterKit\Contracts\Starter\AppInterface;
+use Aldhi88\StarterKit\Livewire\Concerns\UsesStarterTable;
 use Aldhi88\StarterKit\Models\Starter\AppMod;
 use Aldhi88\StarterKit\Services\Starter\ModuleSettingsService;
 use Illuminate\Contracts\View\View;
@@ -15,17 +17,22 @@ use PowerComponents\LivewirePowerGrid\PowerGridFields;
 
 class ModulesTable extends PowerGridComponent
 {
+    use UsesStarterTable;
+
     public string $tableName = 'starter-modules-table';
 
-    public string $sortField = 'starter_app_mods.name';
+    public string $sortField = '';
 
     public bool $showFilters = true;
 
     private ModuleSettingsService $modules;
 
-    public function boot(ModuleSettingsService $modules): void
+    private AppInterface $apps;
+
+    public function bootUsesStarterTable(ModuleSettingsService $modules, AppInterface $apps): void
     {
         $this->modules = $modules;
+        $this->apps = $apps;
     }
 
     public function setUp(): array
@@ -33,14 +40,14 @@ class ModulesTable extends PowerGridComponent
         $this->persist(['filters', 'sorting']);
 
         return [
-            PowerGrid::header()->includeViewOnTop('starter-shared::components.module-toolbar'),
-            PowerGrid::footer()->showPerPage(10, [10, 25, 50, 100])->showRecordCount(),
+            'header' => PowerGrid::header()->includeViewOnTop('starter-shared::components.module-toolbar'),
+            'footer' => PowerGrid::footer()->showPerPage(10, [10, 25, 50, 100])->showRecordCount(),
         ];
     }
 
     public function datasource(): Builder
     {
-        return $this->modules->tableQuery();
+        return $this->modules->tableQuery($this->selectedAppId(), $this->sortField === '');
     }
 
     public function fields(): PowerGridFields
@@ -62,15 +69,45 @@ class ModulesTable extends PowerGridComponent
     public function filters(): array
     {
         return [
-            Filter::inputText('app_name', 'starter_apps.name')->operators(['contains']),
+            Filter::select('app_name', 'starter_app_mods.app_id')
+                ->dataSource($this->apps->allOrderedByName()->map->only(['id', 'name']))
+                ->optionLabel('name')->optionValue('id'),
             Filter::inputText('name', 'starter_app_mods.name')->operators(['contains']),
             Filter::inputText('code', 'starter_app_mods.code')->operators(['contains']),
             Filter::inputText('desc', 'starter_app_mods.desc')->operators(['contains']),
         ];
     }
 
+    public function selectedAppId(): ?int
+    {
+        return (int) filter_var(data_get($this->filters, 'app_name.value'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
+    }
+
+    public function afterFilterChanged(string $field, array $record): void
+    {
+        if ($this->filterBagKey($field) === 'app_name' && $this->selectedAppId() !== null) {
+            $this->useModuleOrder();
+        }
+    }
+
+    public function useModuleOrder(): void
+    {
+        $this->sortField = '';
+        $this->sortDirection = 'asc';
+        $this->resetPage();
+        $this->persistState('sorting');
+    }
+
+    public function moveModule(int $id, ?int $anchor, bool $after): void
+    {
+        $appId = $this->selectedAppId();
+        abort_unless($appId && $this->sortField === '', 422);
+        $this->modules->move($appId, $id, $anchor, $after);
+        $this->dispatch('starter-toast', type: 'success', message: 'Urutan modul tersimpan.');
+    }
+
     public function actionsFromView(AppMod $row): View
     {
-        return ViewFactory::make('starter-shared::components.module-actions', ['row' => $row]);
+        return ViewFactory::make('starter-shared::components.module-actions', ['row' => $row, 'canReorder' => $this->selectedAppId() && $this->sortField === '']);
     }
 }

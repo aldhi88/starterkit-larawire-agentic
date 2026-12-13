@@ -5,6 +5,34 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-13
+
+### Added
+
+- Settings managers can create reusable module groups and assign them when
+  creating or editing roles. Existing direct module assignments continue to work.
+- The module directory filters by application and supports drag-and-drop
+  ordering with keyboard and row-menu alternatives. The four group tables and
+  nullable module order column are additive. Existing applications retain their
+  configured navigation order until a manager saves a custom order.
+- Authorized settings managers can set a temporary password and reset an
+  eligible account without email delivery. The user must change it at next login.
+
+### Changed
+
+- Migrated tables in DashCode, Tabler and Vuexy to PowerGrid 7 and packaged the Tailwind table assets. The three dashboard shells and their navigation layouts remain available.
+- DashCode, Tabler, and Vuexy share the module directory and group tabs, role
+  access selector, two-line landing page choices, and updated form spacing.
+- Role and user tables support selecting multiple roles in the filter.
+
+### Upgrade
+
+- Run `composer require "aldhi88/starterkit-larawire-agentic:^2.0" --with-all-dependencies` and `php artisan starter:sync` locally, then check `php artisan starter:views-status` for customized settings and role views. Deploy the tested host lockfile with `php artisan starter:deploy`.
+- The two additive migrations create four module-group tables and add nullable `display_order` to `starter_app_mods`. Existing role assignments and module ordering continue to work. Keep the existing theme, layout, and environment settings.
+- Applications with custom PowerGrid 6 tables, theme adapters, published filters or overridden dashboard layouts must review the v2 upgrade steps in the README.
+- PowerGrid 7 starts a new session for saved table filters and sorting. Users can select those preferences again after upgrading.
+- To roll back, restore the application's tested v1.16.0 release and lockfile together. Preserve the added tables and column so group definitions and custom ordering remain available.
+
 ## [1.16.0] - 2026-12-09
 
 ### Added

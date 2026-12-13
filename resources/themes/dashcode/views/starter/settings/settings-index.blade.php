@@ -12,7 +12,7 @@
         ],
         'modules' => [
             'label' => 'Modul',
-            'description' => 'Kelola nama dan deskripsi modul tiap aplikasi.',
+            'description' => 'Kelola daftar modul aplikasi dan grup akses untuk role.',
             'icon' => 'apps',
         ],
         'company' => [
@@ -95,7 +95,7 @@
 
     <div class="card dashcode-settings-panel">
         <div class="card-header" data-starter-region="section-navigation">
-            <ul class="nav nav-tabs card-header-tabs">
+            <ul class="nav nav-tabs card-header-tabs flex-wrap mw-100">
                 @foreach ($sections as $sectionKey => $sectionItem)
                     <li class="nav-item">
                         <a href="{{ route('starter.settings', ['section' => $sectionKey]) }}"
@@ -109,33 +109,35 @@
                 @endforeach
             </ul>
         </div>
-        <div class="card-body border-bottom p-6" data-starter-region="section-header">
-            <div class="flex flex-col items-start justify-between gap-4 md:flex-row">
-                <div>
-                    <h3 class="card-title mb-1">{{ $activeSection['label'] }}</h3>
-                    <p class="text-secondary mb-0">{{ $activeSection['description'] }}</p>
+        @if ($section !== 'modules')
+            <div class="card-body border-bottom p-6" data-starter-region="section-header">
+                <div class="flex flex-col items-start justify-between gap-4 md:flex-row">
+                    <div>
+                        <h3 class="card-title mb-1">{{ $activeSection['label'] }}</h3>
+                        <p class="text-secondary mb-0">{{ $activeSection['description'] }}</p>
+                    </div>
+                    @if ($section === 'roles')
+                        <a href="{{ route('starter.settings.roles.create') }}" class="btn btn-primary inline-flex items-center justify-center gap-2" data-starter-navigate>
+                            @include('starter.templates.layouts.icon', ['name' => 'file-plus'])
+                            <span>Tambah Role</span>
+                        </a>
+                    @elseif ($section === 'users')
+                        <a href="{{ route('starter.user-management.users.create') }}" class="btn btn-primary inline-flex items-center justify-center gap-2" data-starter-navigate>
+                            @include('starter.templates.layouts.icon', ['name' => 'user-plus'])
+                            <span>Tambah User</span>
+                        </a>
+                    @endif
                 </div>
-                @if ($section === 'roles')
-                    <a href="{{ route('starter.settings.roles.create') }}" class="btn btn-primary inline-flex items-center justify-center gap-2" data-starter-navigate>
-                        @include('starter.templates.layouts.icon', ['name' => 'file-plus'])
-                        <span>Tambah Role</span>
-                    </a>
-                @elseif ($section === 'users')
-                    <a href="{{ route('starter.user-management.users.create') }}" class="btn btn-primary inline-flex items-center justify-center gap-2" data-starter-navigate>
-                        @include('starter.templates.layouts.icon', ['name' => 'user-plus'])
-                        <span>Tambah User</span>
-                    </a>
-                @endif
             </div>
-        </div>
+        @endif
 
-        <div data-starter-region="section-content">
+        <div data-starter-region="section-content" style="--starter-access-accent: var(--starter-primary);">
             @if ($section === 'roles')
                 <livewire:starter.user-management.roles :embedded="true" key="settings-roles" />
             @elseif ($section === 'users')
                 <livewire:starter.user-management.users :embedded="true" key="settings-users" />
             @elseif ($section === 'modules')
-                @include('starter-shared::components.module-settings')
+                @include('starter-shared::components.module-tabs', ['navClass' => 'dashcode-profile-nav', 'tabClass' => 'dashcode-profile-nav-item'])
             @elseif ($section === 'company')
                 <livewire:starter.settings.client-profile :embedded="true" key="settings-company" />
             @elseif ($section === 'notifications')

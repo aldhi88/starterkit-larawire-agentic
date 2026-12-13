@@ -20,4 +20,10 @@
 
 ## Module labels
 
-Settings managers can edit module names and descriptions. Track each override independently in the metadata row. Sync refreshes fields without overrides from App configuration. Code, App ownership, menu labels, routes, grants and landing choices remain code- or role-managed. Module metadata is synchronized, so the settings grid only offers editing.
+Settings managers can edit module names and descriptions. Track each override independently in the metadata row. Sync refreshes fields without overrides from App configuration. Code, App ownership, menu labels, routes, grants and landing choices remain code- or role-managed. In the module directory, selecting an application enables row reordering. Store the explicit order per application. Unordered applications retain their configured navigation order, and newly synchronized modules follow explicitly ordered modules.
+
+## Module groups
+
+Settings managers can maintain reusable groups under **Pengaturan → Modul → Grup modul**. The adjacent **Daftar modul** tab opens the editable module directory. Roles with no group keep their direct module selection. Assigning one or more groups saves that selection separately and makes the distinct union of the groups effective, including when the union is empty. The role editor keeps the source selector, choices, and selected-group module details together in the module-access panel: **Pilih modul langsung** for direct grants or **Gunakan grup modul** for group grants. Group mode requires at least one group. Saving in direct mode removes group assignments and uses the direct selection shown in the form. The existing role-module pivot continues to expose effective grants to routes, menus, CMS, and project queries. Use the role and group services for writes so the grants, group membership, and per-App landing pages stay consistent.
+
+The upgrade adds four tables without converting existing roles. A group edit previews affected roles and module changes. When a landing ceases to be valid for an App that remains accessible, the manager must select a replacement before saving. Removing an App also removes its landing. A group used by any role, including an archived role, can only be deleted after its assignments are removed. Settings and activity-log capabilities remain role-level.

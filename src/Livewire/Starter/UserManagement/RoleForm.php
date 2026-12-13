@@ -2,6 +2,7 @@
 
 namespace Aldhi88\StarterKit\Livewire\Starter\UserManagement;
 
+use Aldhi88\StarterKit\Contracts\Starter\ModuleGroupInterface;
 use Aldhi88\StarterKit\Models\Starter\AppMod;
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
 use Aldhi88\StarterKit\Services\Starter\AuthenticatedLoginService;
@@ -16,11 +17,18 @@ use Livewire\Component;
 #[Layout('layouts::app')]
 class RoleForm extends Component
 {
+    private ModuleGroupInterface $groups;
+
     private UserManagementRoleService $roleService;
 
     private AuthenticatedLoginService $authenticatedLogins;
 
     public ?int $roleId = null;
+
+    public string $accessMode = 'direct';
+
+    /** @var list<string> */
+    public array $groupIds = [];
 
     public ?int $deleteRoleId = null;
 
@@ -42,9 +50,11 @@ class RoleForm extends Component
     ];
 
     public function boot(
+        ModuleGroupInterface $groups,
         UserManagementRoleService $roleService,
         AuthenticatedLoginService $authenticatedLogins,
     ): void {
+        $this->groups = $groups;
         $this->roleService = $roleService;
         $this->authenticatedLogins = $authenticatedLogins;
     }
@@ -58,13 +68,16 @@ class RoleForm extends Component
         }
 
         $role = $this->roles()->findEditableRole($this->login(), $roleId);
+        $this->groupIds = $role->moduleGroups()->allRelatedIds()->map(fn ($id) => (string) $id)->all();
+        $this->accessMode = $this->groupIds ? 'groups' : 'direct';
+        $direct = $this->groupIds ? $role->savedDirectModules : $role->mods;
         $this->roleForm = [
             'code' => $role->code,
             'name' => $role->name,
             'desc' => (string) $role->desc,
             'can_manage_settings' => $role->canManageSettings(),
             'can_view_logs' => $role->canViewLogs(),
-            'module_ids' => $role->mods->pluck('id')->map(fn (int $id): string => (string) $id)->values()->all(),
+            'module_ids' => $direct->pluck('id')->map(fn (int $id): string => (string) $id)->values()->all(),
             'landing_menu_ids' => $role->landings->mapWithKeys(fn ($landing): array => [
                 $landing->app_id => (string) $landing->app_menu_id,
             ])->all(),
@@ -79,19 +92,41 @@ class RoleForm extends Component
     public function updatedRoleFormModuleIds(): void
     {
         $this->roleForm['landing_menu_ids'] = $this->normalizedLandingMenuIds(
-            $this->roleForm['module_ids'],
+            $this->effectiveIds(),
             $this->roleForm['landing_menu_ids'],
         );
+    }
+
+    private function effectiveIds(): array
+    {
+        return $this->accessMode === 'groups'
+            ? $this->groups->moduleIds($this->groupIds)
+            : $this->roleForm['module_ids'];
+    }
+
+    public function updatedAccessMode(): void
+    {
+        $this->resetValidation(['groupIds', 'roleAccess']);
+        $this->updatedRoleFormModuleIds();
+    }
+
+    public function updatedGroupIds(): void
+    {
+        $this->resetValidation('groupIds');
+        $this->updatedRoleFormModuleIds();
     }
 
     public function save(): mixed
     {
         $this->roleForm['landing_menu_ids'] = $this->normalizedLandingMenuIds(
-            $this->roleForm['module_ids'],
+            $this->effectiveIds(),
             $this->roleForm['landing_menu_ids'],
         );
 
         $validated = $this->validate([
+            'accessMode' => ['required', Rule::in(['direct', 'groups'])],
+            'groupIds' => ['exclude_unless:accessMode,groups', 'required_if:accessMode,groups', 'array'],
+            'groupIds.*' => ['exclude_unless:accessMode,groups', 'integer', 'distinct', 'exists:starter_module_groups,id'],
             'roleForm.code' => [
                 'required',
                 'string',
@@ -108,7 +143,9 @@ class RoleForm extends Component
             'roleForm.module_ids.*' => ['integer', 'exists:starter_app_mods,id'],
             'roleForm.landing_menu_ids' => ['array'],
             'roleForm.landing_menu_ids.*' => ['nullable', 'integer', 'exists:starter_app_menus,id'],
-        ], [], [
+        ], [
+            'groupIds.required_if' => 'Pilih setidaknya satu grup modul.',
+        ], [
             'roleForm.code' => 'kode',
             'roleForm.name' => 'nama',
             'roleForm.desc' => 'deskripsi',
@@ -127,8 +164,10 @@ class RoleForm extends Component
                 $validated,
                 $validated['module_ids'],
                 $validated['landing_menu_ids'] ?? [],
+                $this->accessMode === 'groups' ? $this->groupIds : [],
             );
         } catch (ValidationException $exception) {
+            $this->addError('roleAccess', $this->firstValidationMessage($exception));
             $this->dispatch('starter-toast', type: 'danger', message: $this->firstValidationMessage($exception));
 
             return null;
@@ -194,10 +233,19 @@ class RoleForm extends Component
         $modules = $this->roles()->availableModules()
             ->groupBy(fn (AppMod $mod): string => $mod->app->name);
 
+        $selectedIds = $this->accessMode === 'groups' ? $this->groupIds : [];
+        $groups = $this->groups->options($selectedIds);
+        $selectedGroups = $groups->whereIn('id', $selectedIds);
+
         return view(StarterTheme::viewName('starter.user-management.role-form'), [
             'selectedRole' => $selectedRole,
             'canGrantLogAccess' => $this->login()->role->canViewLogs(),
             'modules' => $modules,
+            'groups' => $groups,
+            'selectedGroups' => $selectedGroups,
+            'effectiveIds' => $this->accessMode === 'groups'
+                ? $selectedGroups->flatMap(fn ($group) => $group->modules->modelKeys())->unique()->values()->all()
+                : $this->roleForm['module_ids'],
         ])->title($this->roleId === null ? 'Tambah Role' : 'Edit Role');
     }
 

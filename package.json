@@ -1,0 +1,16 @@
+{
+  "name": "larawire-powergrid-assets",
+  "private": true,
+  "scripts": {
+    "build": "npm run build:powergrid && npm run build:css",
+    "build:css": "tailwindcss -i resources/css/pg-table.css -o public/assets/starter/css/powergrid.css --minify && node tools/scope-powergrid-css.mjs",
+    "build:powergrid": "esbuild resources/js/powergrid.js --bundle --minify --outfile=public/assets/starter/js/powergrid.js"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "esbuild": "0.28.2",
+    "postcss": "8.5.35",
+    "tailwindcss": "4.3.5",
+    "tom-select": "2.7.0"
+  }
+}

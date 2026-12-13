@@ -20,6 +20,75 @@ window.StarterTemplate = Object.assign(window.StarterTemplate || {}, {
     isSameNavigationUrl(url, compareUrl = window.location.href) {
         return this.normalizeNavigationUrl(url) === this.normalizeNavigationUrl(compareUrl);
     },
+    enableModuleDrag(handle, wire) {
+        const body = handle.closest('tbody');
+        if (!body || !window.Sortable || window.Sortable.get(body)) return;
+        let originalNext;
+        const sortable = window.Sortable.create(body, {
+            handle: '[data-module-handle]',
+            draggable: 'tr:has([data-module-handle])',
+            animation: 120,
+            ghostClass: 'module-row-ghost',
+            onStart({ item }) { originalNext = item.nextElementSibling; },
+            async onEnd({ item, oldDraggableIndex, newDraggableIndex }) {
+                if (oldDraggableIndex === newDraggableIndex) return;
+                const after = newDraggableIndex > oldDraggableIndex;
+                const adjacent = after ? item.previousElementSibling : item.nextElementSibling;
+                const anchor = adjacent?.querySelector('[data-module-handle]');
+                const moved = item.querySelector('[data-module-handle]');
+                // Livewire renders the committed order, including after a rejected move.
+                body.insertBefore(item, originalNext?.parentElement === body ? originalNext : null);
+                if (!anchor || !moved) return;
+                sortable.option('disabled', true);
+                try {
+                    await wire.moveModule(Number(moved.dataset.moduleHandle), Number(anchor.dataset.moduleHandle), after);
+                } finally {
+                    sortable.option('disabled', false);
+                }
+            },
+        });
+    },
+    landingPicker(field, choices) {
+        return {
+            open: false,
+            get value() {
+                return String(this.$wire.$get(field) ?? '');
+            },
+            get selected() {
+                return choices.find(choice => choice.id === this.value);
+            },
+            expand(fromEnd = false) {
+                this.open = true;
+                this.$nextTick(() => {
+                    const options = this.$refs.list.querySelectorAll('[role="option"]');
+                    const index = choices.findIndex(choice => choice.id === this.value);
+                    options[index >= 0 ? index : (fromEnd ? choices.length - 1 : 0)]?.focus();
+                });
+            },
+            close() {
+                this.open = false;
+                this.$refs.trigger.focus();
+            },
+            choose(value) {
+                this.$wire.$set(field, value, false);
+                this.close();
+            },
+            navigate(event) {
+                const options = Array.from(this.$refs.list.querySelectorAll('[role="option"]'));
+                const index = options.indexOf(event.target);
+                let next;
+                switch (event.key) {
+                    case 'ArrowDown': next = (index + 1) % options.length; break;
+                    case 'ArrowUp': next = (index - 1 + options.length) % options.length; break;
+                    case 'Home': next = 0; break;
+                    case 'End': next = options.length - 1; break;
+                    default: return;
+                }
+                event.preventDefault();
+                options[next].focus();
+            },
+        };
+    },
     clientLogoPreview(initialUrl = null) {
         return {
             previewUrl: initialUrl || '',

@@ -51,3 +51,15 @@ color library or runtime dependency is included.
 
 The Google “G” in the sign-in button is a Google brand asset. Its use follows
 the [Sign in with Google branding guidelines](https://developers.google.com/identity/branding-guidelines).
+
+## PowerGrid tables
+
+The three dashboards serve the same locally compiled PowerGrid runtime. Its
+JavaScript includes PowerGrid, Power Components Partials, and Tom Select with
+Sifter and Unicode Variants. Table styles use Tailwind CSS 4. Bundled license
+notices are retained in `public/assets/starter/licenses/`.
+
+Maintainers rebuild the assets after a frontend or PowerGrid update by running
+`composer install`, `npm ci`, and `npm run build` in this package. Commit the
+generated files under `public/assets/starter/` along with their sources. The
+installer and sync command publish these assets into each Laravel host.

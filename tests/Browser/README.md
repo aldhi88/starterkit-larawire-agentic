@@ -81,3 +81,7 @@ persistence, unseen siblings, stale snapshots, and audit are covered by
 `CmsCategoryMediaTest.php` and direct browser checks.
 
 `cms-post-actions.cjs` checks keyboard focus, busy-state dismissal, cleanup, and repeated opening of Tabler post quick-action dialogs. Run with the same `NODE_PATH` and `CHROME_PATH` options as the other CMS browser regressions. Persistence, filters, stale selections, rollback, and permissions are covered in `CmsWorkspaceTest.php`.
+
+## Module settings layout
+
+Run `module-group-layout.cjs` against each authenticated demo host with Playwright on `NODE_PATH` and Chrome installed. Supply `STARTER_DEMO_URL`, `STARTER_DEMO_USERNAME` and `STARTER_DEMO_PASSWORD` through the environment. The account needs Settings access and the database needs at least one synced module. The test checks the old bookmark, the single Modul settings entry, its two panels, keyboard navigation, draft retention, toolbar insets, field spacing, and selectable targets on three viewport widths. It leaves the form without saving.

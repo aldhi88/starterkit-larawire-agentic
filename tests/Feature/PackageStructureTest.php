@@ -437,7 +437,7 @@ it('keeps Vuexy cosmetics native, legible, centered, and proportionate', functio
     $menu = file_get_contents($root.'/templates/layouts/menu-item.blade.php');
     $profile = file_get_contents($root.'/profile/edit-my-profile.blade.php');
     $activityLog = file_get_contents($root.'/logs/activity-log-index.blade.php');
-    $theme = file_get_contents(StarterPaths::path('src/Themes/Starter/VuexyPowerGridTheme.php'));
+    $footer = file_get_contents(StarterPaths::path('resources/themes/vuexy/views/starter/powergrid/footer.blade.php'));
     $contract = json_decode(
         (string) file_get_contents(StarterPaths::path('docs/rules/theme-package-contract.json')),
         true,
@@ -460,8 +460,8 @@ it('keeps Vuexy cosmetics native, legible, centered, and proportionate', functio
         ->toContain('vuexy-activity-summary')
         ->toContain('vuexy-activity-stat-value')
         ->not->toContain('<div class="h2 mb-0">')
-        ->and($theme)
-        ->toContain("'footer' => 'starter-pg-footer vuexy-grid-footer'");
+        ->and($footer)
+        ->toContain('starter-pg-footer vuexy-grid-footer');
 
     if ($css !== null) {
         expect($css)
@@ -816,7 +816,6 @@ it('uses one accessible search control for each themed table toolbar', function 
 });
 
 it('contains wide PowerGrid content inside the Dashcode table frame', function (): void {
-    $theme = file_get_contents(StarterPaths::path('src/Themes/Starter/DashcodePowerGridTheme.php'));
     $roleActions = file_get_contents(StarterPaths::path(
         'resources/themes/dashcode/views/starter/user-management/powergrid/roles-row-actions.blade.php',
     ));
@@ -844,35 +843,18 @@ it('contains wide PowerGrid content inside the Dashcode table frame', function (
     ])->map(fn (string $path): string => file_get_contents($path))->implode("\n");
     $themeCss = packageStructureLocalThemeCss('dashcode');
 
-    expect(substr_count($theme, "'select' => 'form-control h-8 w-full !py-1'"))->toBe(4)
-        ->and(substr_count($theme, "'input' => 'form-control h-8 w-full !py-1"))->toBe(2)
-        ->and($theme)->toContain("'input' => 'flatpickr flatpickr-input form-control h-8 w-full !py-1'");
+    $scopedStyles = file_get_contents(StarterPaths::path('resources/css/pg-table.css'));
+    $pagination = file_get_contents(StarterPaths::path('resources/views/components/powergrid-footer.blade.php'));
 
-    expect($theme)
-        ->toContain("'container' => 'starter-pg-container dashcode-data-table'")
-        ->toContain("'div' => 'starter-pg-frame'")
-        ->toContain("'thead' => 'border-t border-slate-100 bg-slate-100'")
-        ->toContain("'th' => 'px-3 py-3 text-xs font-semibold uppercase text-slate-600 align-middle'")
-        ->toContain("'td' => 'px-3 py-3 text-sm font-normal text-slate-600 align-middle break-words normal-case'")
-        ->toContain("'table' => 'w-max min-w-full divide-y divide-slate-100 border-collapse'")
-        ->toContain("'th' => 'text-center align-middle w-[50px] min-w-[48px] max-w-[50px]'")
-        ->toContain("'view' => 'starter.powergrid.filters.select'")
-        ->toContain("'view' => 'starter.powergrid.filters.boolean'")
-        ->toContain("'view' => 'starter.powergrid.filters.input-text'")
-        ->toContain("'select' => 'form-control !py-1'")
-        ->toContain("'input' => 'table-checkbox block mx-auto'")
-        ->and($footer)
-        ->toContain('<span class="w-20">')
-        ->not->toContain('starter-pg-select-icon')
-        ->not->toContain('icons.down')
-        ->and($filterViews)
-        ->toContain('<select class="{{ $filterClasses }}"')
-        ->toContain('<select class="{{ $selectClasses }}"')
-        ->toContain("'flex flex-col space-y-2' => \$inline && \$showSelectOptions")
-        ->not->toContain('icons.down')
-        ->not->toContain('inset-y-0')
-        ->not->toContain('style=')
-        ->not->toContain('whitespace-nowrap normal-case')
+    expect($scopedStyles)
+        ->toContain('overflow-x: auto', 'width: max-content', 'table-layout: auto', '[data-pg-inline-filters]')
+        ->and($pagination)->toContain('wire:partial="pg-pagination-', "'position' => 'top'", "'position' => 'bottom'")
+        ->and($footer)->toContain('starter-pg-footer-left', 'starter-pg-footer-center', 'starter-pg-footer-right')
+        ->toContain('wire:model.live="setUp.footer.perPage"', 'starter.powergrid.pagination')
+        ->and($filterViews)->toContain('livewire-powergrid::components.themes.tailwind.filters.input-text',
+            'livewire-powergrid::components.themes.tailwind.filters.select',
+            'livewire-powergrid::components.themes.tailwind.filters.boolean')
+        ->not->toContain('theme_style(')
         ->and($roleActions)
         ->toContain("['name' => 'users', 'class' => 'dashcode-table-dropdown-icon']")
         ->toContain("['name' => 'shield-lock', 'class' => 'dashcode-table-dropdown-icon']")

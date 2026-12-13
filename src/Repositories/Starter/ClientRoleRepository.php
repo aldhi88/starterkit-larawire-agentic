@@ -157,13 +157,13 @@ class ClientRoleRepository implements ClientRoleInterface
 
     public function syncLandings(ClientRole $role, array $landings): void
     {
-        $appIds = collect($landings)->keys()->map(fn (int|string $id): int => (int) $id)->all();
-
-        $staleLandings = ClientRoleAppLanding::query()->where('client_role_id', $role->id);
-
-        $appIds === []
-            ? $staleLandings->delete()
-            : $staleLandings->whereNotIn('app_id', $appIds)->delete();
+        // Delete by existing primary keys. A range delete can conflict with inserts for other roles.
+        if (! $role->wasRecentlyCreated) {
+            $obsolete = $role->landings()->whereNotIn('app_id', array_keys($landings))->pluck('id');
+            if ($obsolete->isNotEmpty()) {
+                ClientRoleAppLanding::query()->whereKey($obsolete->all())->delete();
+            }
+        }
 
         foreach ($landings as $appId => $menuId) {
             ClientRoleAppLanding::query()->updateOrCreate([

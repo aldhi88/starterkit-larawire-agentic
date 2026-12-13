@@ -17,12 +17,12 @@ jobs:
         php: ['8.3', '8.4', '8.5']
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: intl, mbstring, pdo_sqlite
+          extensions: intl, mbstring, pdo_sqlite, zip
           coverage: none
           tools: composer:v2
 
@@ -30,6 +30,18 @@ jobs:
 
       - run: composer validate --strict
       - run: composer audit --locked --no-interaction --format=summary
+      - uses: actions/setup-node@v7
+        if: matrix.php == '8.4'
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Verify packaged PowerGrid assets
+        if: matrix.php == '8.4'
+        run: |
+          npm ci
+          npm audit
+          npm run build
+          git diff --exit-code -- public/assets/starter/css/powergrid.css public/assets/starter/js/powergrid.js public/assets/starter/js/powergrid.css
       - run: composer analyse
       - run: vendor/bin/pint --test
       - run: composer test
@@ -53,12 +65,12 @@ jobs:
     needs: package
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: intl, mbstring, pdo_sqlite
+          extensions: intl, mbstring, pdo_sqlite, zip
           coverage: none
           tools: composer:v2
 

@@ -26,10 +26,7 @@
                 <h1 id="error-title">@yield('title')</h1>
                 <p>@yield('message')</p>
             </div>
-            <a href="{{ rtrim((string) config('app.url'), '/') ?: '/' }}" class="btn {{ \Aldhi88\StarterKit\Support\Starter\StarterBrandPalette::configured() ? 'btn-primary' : 'btn-dark' }}" data-starter-region="primary-action">
-                @include('starter.templates.layouts.icon', ['name' => 'home'])
-                Kembali ke Beranda
-            </a>
+            <div data-starter-region="primary-action">@include('starter-shared::components.back-link', ['backUrl' => rtrim((string) config('app.url'), '/') ?: '/', 'backLabel' => 'Kembali ke Beranda', 'backNavigate' => false])</div>
             <div class="text-secondary small mt-4" data-starter-region="status-metadata">
                 Kode error: <span class="font-monospace">{{ $errorCode }}</span>
             </div>

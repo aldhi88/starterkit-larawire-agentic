@@ -1,3 +1,6 @@
+@assets
+    <script src="{{ asset('assets/starter/vendor/sortable/Sortable.min.js') }}?v=1.15.7" defer></script>
+@endassets
 <div class="starter-module-table">
     <livewire:starter.settings.modules-table key="settings-modules" />
 </div>

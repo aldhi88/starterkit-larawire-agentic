@@ -28,7 +28,7 @@ foreach ($comments as $comment) {
     <header class="navbar navbar-expand-md d-print-none" data-starter-region="page-header">
         <div class="container-xl">
             @include('starter.templates.components.company-brand')
-            @include('starter-shared::cms.back-link', ['backUrl' => url('/'), 'backLabel' => 'Kembali ke Beranda', 'backClass' => 'btn-outline-secondary ms-auto', 'backNavigate' => false])
+            @include('starter-shared::components.back-link', ['backUrl' => url('/'), 'backLabel' => 'Kembali ke Beranda', 'backNavigate' => false])
         </div>
     </header>
     <section class="container-xl py-4" data-starter-region="primary-content">

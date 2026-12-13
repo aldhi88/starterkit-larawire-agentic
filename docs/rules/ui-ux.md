@@ -228,3 +228,5 @@ separate interaction and may follow the active theme.
 ### Cross-theme notification preferences
 
 - Tabler, Vuexy, and DashCode share one interaction: select a built-in sound, preview beside the selector, or select an audio upload and submit it with the same save action. Preserve each theme's native controls and modal backdrop treatment. Keep upload validation on the server and show its error beside the file input.
+
+- Place the Kembali navigation link last at the right of its action group. Use plain text with a trailing right arrow, via the shared back-link partial.

@@ -1,0 +1,56 @@
+@layer theme, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "../../vendor/power-components/livewire-powergrid/resources/css/base.css" layer(components);
+@import "tom-select/dist/css/tom-select.css" layer(components);
+@import "../../public/assets/starter/js/powergrid.css" layer(components);
+@source "../../vendor/power-components/livewire-powergrid/src";
+@source "../../vendor/power-components/livewire-powergrid/resources/views";
+@source "../../vendor/power-components/livewire-powergrid/resources/js";
+@source "../../vendor/power-components/turbine/src";
+@source "../../src/Themes/Starter";
+@source "../../src/Livewire";
+@source "../views/components";
+@source "../themes/*/views/starter/powergrid";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-bs-theme=dark], [data-bs-theme=dark] *));
+
+@theme {
+    --color-accent: var(--starter-brand-primary, var(--color-blue-600));
+    --color-accent-content: var(--starter-brand-primary-text, var(--color-blue-700));
+    --color-accent-foreground: var(--starter-brand-primary-contrast, white);
+    --color-accent-100: var(--color-blue-100);
+    --color-accent-300: var(--color-blue-300);
+    --color-accent-400: var(--color-blue-400);
+    --color-accent-500: var(--color-blue-500);
+    --color-accent-600: var(--color-blue-600);
+    --color-accent-700: var(--color-blue-700);
+}
+
+/* PowerGrid updates the two pagination controls in the same Livewire partial. */
+.pg-table-wrapper > div:has(> .pg-table-responsive) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.starter-grid-pagination { display: contents; }
+.starter-pg-footer-top { order: -1; }
+.starter-pg-footer-bottom { order: 1; }
+.pg-table-responsive { min-width: 0; overflow-x: auto; }
+.pg-table { min-width: 100%; width: max-content; border-collapse: collapse; table-layout: auto; }
+[data-pg-inline-filters] :is(input:not([type=checkbox]), select, .ts-wrapper) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 7rem;
+}
+.starter-grid-controls:not(:has(button, a, input, select, [role="button"], [role="status"])) {
+    display: none;
+}
+[data-pg-inline-filters] :is(input:not([type=checkbox]), select) {
+    min-height: 2.25rem;
+    border: 1px solid var(--tblr-border-color, var(--bs-border-color, #cbd5e1));
+    border-radius: .375rem;
+    background-color: var(--tblr-bg-surface, var(--bs-body-bg, #fff));
+    color: inherit;
+    padding-inline: .625rem;
+}

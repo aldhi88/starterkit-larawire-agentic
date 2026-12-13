@@ -1,0 +1,9 @@
+The local PowerGrid JavaScript and CSS bundles include the following libraries:
+
+PowerGrid and Power Components Partials — Luan Freitas and contributors, MIT
+Tailwind CSS — Tailwind Labs, Inc., MIT
+Tom Select — Brian Reavis, Orchid and contributors, Apache License 2.0
+Sifter — Copyright (c) 2013–2020 Brian Reavis & contributors, Apache License 2.0
+Unicode Variants — Orchid and contributors, Apache License 2.0
+
+The corresponding license texts accompany this notice.

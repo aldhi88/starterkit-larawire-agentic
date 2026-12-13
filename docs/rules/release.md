@@ -17,6 +17,8 @@ package. Commit dan push branch bukan release.
 
 ## Release gate
 
+Dependabot memeriksa dependensi Composer, npm, dan GitHub Actions setiap hari. Saat PowerGrid atau dependensi frontend berubah, bangun ulang aset tabel dengan `npm ci` dan `npm run build`, lalu commit hasil build yang telah diverifikasi pada ketiga tema.
+
 Sebelum tag, seluruh poin berikut wajib memiliki bukti current-run:
 
 1. `composer validate --strict`, `composer audit --locked`, `composer analyse`,

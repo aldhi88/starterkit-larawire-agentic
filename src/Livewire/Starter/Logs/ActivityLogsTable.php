@@ -3,14 +3,15 @@
 namespace Aldhi88\StarterKit\Livewire\Starter\Logs;
 
 use Aldhi88\StarterKit\Contracts\Starter\ActivityLogInterface;
+use Aldhi88\StarterKit\Livewire\Concerns\UsesStarterTable;
 use Aldhi88\StarterKit\Models\Starter\ActivityLog;
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
 use Aldhi88\StarterKit\Services\Starter\AuthenticatedLoginService;
 use Aldhi88\StarterKit\Support\Starter\ActivityLogPresentation;
-use Aldhi88\StarterKit\Support\Starter\StarterPaths;
 use Aldhi88\StarterKit\Support\Starter\StarterTheme;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\View;
 use PowerComponents\LivewirePowerGrid\Column;
 use PowerComponents\LivewirePowerGrid\Facades\Filter;
@@ -20,6 +21,8 @@ use PowerComponents\LivewirePowerGrid\PowerGridFields;
 
 class ActivityLogsTable extends PowerGridComponent
 {
+    use UsesStarterTable;
+
     public string $tableName = 'starter-activity-logs-table';
 
     public string $primaryKey = 'action_id';
@@ -34,7 +37,7 @@ class ActivityLogsTable extends PowerGridComponent
 
     private AuthenticatedLoginService $authenticatedLogins;
 
-    public function boot(ActivityLogInterface $activityLogs, AuthenticatedLoginService $authenticatedLogins): void
+    public function bootUsesStarterTable(ActivityLogInterface $activityLogs, AuthenticatedLoginService $authenticatedLogins): void
     {
         $this->activityLogs = $activityLogs;
         $this->authenticatedLogins = $authenticatedLogins;
@@ -57,8 +60,8 @@ class ActivityLogsTable extends PowerGridComponent
         $this->persist(['filters', 'sorting']);
 
         return [
-            PowerGrid::header()->includeViewOnTop('starter.logs.powergrid.activity-logs-toolbar'),
-            PowerGrid::footer()->showPerPage(25, [25, 50, 100])->showRecordCount(),
+            'header' => PowerGrid::header()->includeViewOnTop('starter.logs.powergrid.activity-logs-toolbar'),
+            'footer' => PowerGrid::footer()->showPerPage(25, [25, 50, 100])->showRecordCount(),
         ];
     }
 
@@ -74,10 +77,10 @@ class ActivityLogsTable extends PowerGridComponent
             ->add('app_key')->add('route_name')->add('ip_address')->add('changes_count')->add('tables_count')
             ->add('category')
             ->add('category_label', fn (ActivityLog $log): string => ActivityLogPresentation::CATEGORIES[$log->category] ?? 'Tidak diketahui')
-            ->add('action_label', fn (ActivityLog $log): string => view()->file(StarterPaths::path('resources/views/logs/activity-summary.blade.php'), [
+            ->add('action_label', fn (ActivityLog $log): HtmlString => new HtmlString(view()->make('starter-shared::logs.activity-summary', [
                 'actionId' => $log->action_id,
                 'summary' => ActivityLogPresentation::summary($log),
-            ])->render())
+            ])->render()))
             ->add('created_at')
             ->add('created_at_label', fn (ActivityLog $log): string => $log->created_at->format('d M Y H:i:s'));
     }

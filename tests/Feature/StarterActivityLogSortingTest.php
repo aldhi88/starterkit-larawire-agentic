@@ -14,16 +14,18 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Livewire\LivewireServiceProvider;
-use PowerComponents\LivewirePowerGrid\DataSource\Processors\Database\Pipelines\Filters;
-use PowerComponents\LivewirePowerGrid\DataSource\Processors\Database\Pipelines\Sorting;
 use PowerComponents\LivewirePowerGrid\Providers\PowerGridServiceProvider;
-use PowerComponents\LivewirePowerGrid\Themes\Bootstrap5;
+use PowerComponents\Turbine\DataSource\Processors\Database\Pipelines\Filters;
+use PowerComponents\Turbine\DataSource\Processors\Database\Pipelines\Sorting;
+use PowerComponents\Turbine\Providers\TurbineServiceProvider;
 
 function activitySortingTable(): ActivityLogsTable
 {
+    view()->addNamespace('starter-shared', StarterPaths::path('resources/views'));
     app()->register(LivewireServiceProvider::class);
+    app()->register(TurbineServiceProvider::class);
     app()->register(PowerGridServiceProvider::class);
-    config(['livewire-powergrid.theme' => Bootstrap5::class, 'livewire-powergrid.persist_driver' => 'session']);
+    config(['livewire-powergrid.persist_driver' => 'session']);
 
     $viewer = new ClientLogin;
     $viewer->setRelation('role', new ClientRole(['code' => 'superuser']));
@@ -38,7 +40,8 @@ function activitySortingTable(): ActivityLogsTable
     );
 
     $table = new ActivityLogsTable;
-    $table->boot($repository, $authentication);
+    $table->boot();
+    $table->bootUsesStarterTable($repository, $authentication);
     $table->mount();
 
     return $table;
@@ -76,8 +79,8 @@ it('orders grouped activity by the latest timestamp before paginating rather tha
 });
 
 it('repairs the persisted implicit ID sort while keeping filters and explicit column sorting', function (string $field, string $direction, string $expectedField, string $expectedDirection): void {
-    $filters = ['input_text' => ['action_label' => 'Login']];
-    Session::put('pg:starter-activity-logs-table', json_encode([
+    $filters = ['action_label' => ['type' => 'input_text', 'value' => 'Login']];
+    Session::put('pg7:starter-activity-logs-table', json_encode([
         'sortField' => $field, 'sortDirection' => $direction, 'sortArray' => [], 'multiSort' => false,
         'filters' => $filters, 'enabledFilters' => [],
     ], JSON_THROW_ON_ERROR));
@@ -111,9 +114,9 @@ it('filters categories before pagination and persists the selection across table
     }
     foreach (['business', 'access', 'security', 'automated'] as $category) {
         $table = activitySortingTable();
-        $table->filters = ['select' => ['category' => $category]];
+        $table->putFilterRecord('category', 'select', $category);
         $table->setPage(2);
-        $table->filterSelect('category', 'Kategori');
+        $table->commitFilters();
         expect($table->getPage())->toBe(1);
         $restored = activitySortingTable();
         expect($restored->filters)->toBe($table->filters);
@@ -131,6 +134,6 @@ it('renders the full activity label as escaped text on the detail button for its
     $log = new ActivityLog(['action_id' => $id, 'action_label' => $label]);
     $render = activitySortingTable()->fields()->fields['action_label'];
 
-    expect($render($log))->toContain('data-starter-log-detail="'.$id.'"', '>'.e($label).'</button>')
+    expect((string) $render($log))->toContain('data-starter-log-detail="'.$id.'"', '>'.e($label).'</button>')
         ->not->toContain('<arsip>');
 });

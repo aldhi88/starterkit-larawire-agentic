@@ -20,6 +20,7 @@
     <meta name="starter-session-activity-url" content="{{ $sessionActivityUrl }}">
     <meta name="starter-session-activity-scope" content="{{ $sessionActivityScope }}">
     <link rel="stylesheet" href="{{ asset('assets/starter/vendor/flatpickr/flatpickr.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/starter/css/powergrid.css') }}?v={{ filemtime(public_path('assets/starter/css/powergrid.css')) }}">
 </head>
 <body data-starter-app-shell data-starter-theme="vuexy" data-starter-layout="{{ $starterLayout }}">
     @php
@@ -62,8 +63,8 @@
         <div class="layout-overlay layout-menu-toggle" data-vuexy-menu-toggle></div>
         <div class="drag-target"></div>
     </div>
-    <script src="{{ asset('assets/starter/vendor/flatpickr/flatpickr.min.js') }}" data-navigate-once defer></script>
-    <script src="{{ asset('vendor/livewire-powergrid/powergrid.js') }}" data-navigate-once defer></script>
+    <script src="{{ asset('assets/starter/vendor/flatpickr/flatpickr.min.js') }}" data-navigate-once></script>
+    <script src="{{ asset('assets/starter/js/powergrid.js') }}?v={{ filemtime(public_path('assets/starter/js/powergrid.js')) }}" data-navigate-once></script>
     @include('starter.templates.layouts.scripts')
     @include('starter-shared::components.notification-audio')
 </body>

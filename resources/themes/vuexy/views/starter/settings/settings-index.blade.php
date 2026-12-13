@@ -12,7 +12,7 @@
         ],
         'modules' => [
             'label' => 'Modul',
-            'description' => 'Kelola nama dan deskripsi modul tiap aplikasi.',
+            'description' => 'Kelola daftar modul aplikasi dan grup akses untuk role.',
             'icon' => 'apps',
         ],
         'company' => [
@@ -113,7 +113,7 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-header" data-starter-region="section-navigation">
-                    <ul class="nav nav-tabs card-header-tabs">
+                    <ul class="nav nav-tabs card-header-tabs flex-wrap mw-100">
                         @foreach ($sections as $sectionKey => $sectionItem)
                             <li class="nav-item">
                                 <a href="{{ route('starter.settings', ['section' => $sectionKey]) }}"
@@ -127,35 +127,37 @@
                         @endforeach
                     </ul>
                 </div>
-                <div class="card-body border-bottom" data-starter-region="section-header">
-                    <div class="d-flex flex-column flex-sm-row align-items-start justify-content-between gap-3 pb-1">
-                        <div>
-                            <h3 class="card-title mb-1">{{ $activeSection['label'] }}</h3>
-                            <p class="text-secondary mb-0">{{ $activeSection['description'] }}</p>
-                        </div>
-                        <div class="d-flex align-items-center gap-3 flex-shrink-0 align-self-end">
-                            @if ($section === 'roles')
-                                <a href="{{ route('starter.settings.roles.create') }}" class="btn btn-primary" data-starter-navigate>
-                                    @include('starter.templates.layouts.icon', ['name' => 'file-plus', 'class' => 'icon-sm me-1'])
-                                    Tambah Role
-                                </a>
-                            @elseif ($section === 'users')
-                                <a href="{{ route('starter.user-management.users.create') }}" class="btn btn-primary" data-starter-navigate>
-                                    @include('starter.templates.layouts.icon', ['name' => 'user-plus', 'class' => 'icon-sm me-1'])
-                                    Tambah User
-                                </a>
-                            @endif
+                @if ($section !== 'modules')
+                    <div class="card-body border-bottom" data-starter-region="section-header">
+                        <div class="d-flex flex-column flex-sm-row align-items-start justify-content-between gap-3 pb-1">
+                            <div>
+                                <h3 class="card-title mb-1">{{ $activeSection['label'] }}</h3>
+                                <p class="text-secondary mb-0">{{ $activeSection['description'] }}</p>
+                            </div>
+                            <div class="d-flex align-items-center gap-3 flex-shrink-0 align-self-end">
+                                @if ($section === 'roles')
+                                    <a href="{{ route('starter.settings.roles.create') }}" class="btn btn-primary" data-starter-navigate>
+                                        @include('starter.templates.layouts.icon', ['name' => 'file-plus', 'class' => 'icon-sm me-1'])
+                                        Tambah Role
+                                    </a>
+                                @elseif ($section === 'users')
+                                    <a href="{{ route('starter.user-management.users.create') }}" class="btn btn-primary" data-starter-navigate>
+                                        @include('starter.templates.layouts.icon', ['name' => 'user-plus', 'class' => 'icon-sm me-1'])
+                                        Tambah User
+                                    </a>
+                                @endif
+                            </div>
                         </div>
                     </div>
-                </div>
+                @endif
 
-                <div data-starter-region="section-content">
+                <div data-starter-region="section-content" style="--starter-access-accent: var(--bs-primary);">
                     @if ($section === 'roles')
                         <livewire:starter.user-management.roles :embedded="true" key="settings-roles" />
                     @elseif ($section === 'users')
                         <livewire:starter.user-management.users :embedded="true" key="settings-users" />
                     @elseif ($section === 'modules')
-                        @include('starter-shared::components.module-settings')
+                        @include('starter-shared::components.module-tabs', ['navClass' => 'list-group list-group-transparent', 'tabClass' => 'list-group-item list-group-item-action d-flex align-items-center'])
                     @elseif ($section === 'company')
                         <livewire:starter.settings.client-profile :embedded="true" key="settings-company" />
                     @elseif ($section === 'notifications')

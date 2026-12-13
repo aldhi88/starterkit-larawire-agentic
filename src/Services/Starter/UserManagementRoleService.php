@@ -4,6 +4,7 @@ namespace Aldhi88\StarterKit\Services\Starter;
 
 use Aldhi88\StarterKit\Contracts\Starter\AppModInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientRoleInterface;
+use Aldhi88\StarterKit\Contracts\Starter\ModuleGroupInterface;
 use Aldhi88\StarterKit\Models\Starter\AppMod;
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
 use Aldhi88\StarterKit\Models\Starter\ClientRole;
@@ -23,6 +24,7 @@ class UserManagementRoleService
         private readonly ClientRoleInterface $clientRoles,
         private readonly AppModInterface $appMods,
         private readonly AuditLogService $auditLogs,
+        private readonly ModuleGroupInterface $groups,
     ) {}
 
     /**
@@ -131,7 +133,7 @@ class UserManagementRoleService
      * @param  array<int, int|string>  $moduleIds
      * @param  array<int|string, int|string|null>  $landingMenuIds
      */
-    public function saveRole(ClientLogin $login, ?int $roleId, array $data, array $moduleIds, array $landingMenuIds = []): ClientRole
+    public function saveRole(ClientLogin $login, ?int $roleId, array $data, array $moduleIds, array $landingMenuIds = [], ?array $groupIds = null): ClientRole
     {
         $this->assertAuthority($login);
         $code = $this->normalizeCode($data['code']);
@@ -145,14 +147,26 @@ class UserManagementRoleService
             $this->assertAuthority($login, $this->findRole($login, $roleId));
         }
         $moduleIds = $this->moduleIds($moduleIds);
-        $landings = $this->landingMenuIds($moduleIds, $landingMenuIds);
 
         $actionKey = $roleId ? 'role.update' : 'role.create';
         $actionLabel = ($roleId ? 'Mengubah role ' : 'Membuat role ').trim($data['name']);
 
-        return $this->auditLogs->withinAction($actionKey, $actionLabel, function () use ($roleId, $data, $moduleIds, $landings, $code): ClientRole {
-            return DB::transaction(function () use ($roleId, $data, $moduleIds, $landings, $code): ClientRole {
-                $role = $roleId ? $this->clientRoles->findBasicById($roleId) : null;
+        return $this->auditLogs->withinAction($actionKey, $actionLabel, function () use ($roleId, $data, $moduleIds, $landingMenuIds, $groupIds, $login, $code): ClientRole {
+            return DB::transaction(function () use ($roleId, $data, $moduleIds, $landingMenuIds, $groupIds, $login, $code): ClientRole {
+                $groups = $this->groups;
+                $groupModules = $groupIds ? $groups->moduleIds($groupIds, lock: true) : [];
+                $role = $roleId ? $groups->lockRole($roleId) : null;
+                if ($role) {
+                    $this->assertAuthority($login, $role);
+                }
+                $previousGroups = $role?->moduleGroups()->allRelatedIds()->all() ?? [];
+                if ($groupIds === null && $previousGroups) {
+                    $groupModules = $groups->moduleIds($previousGroups);
+                    $moduleIds = $role->savedDirectModules()->allRelatedIds()->all();
+                }
+                $groupIds ??= $previousGroups;
+                $effectiveIds = $groupIds ? $groupModules : $moduleIds;
+                $landings = $this->landingMenuIds($effectiveIds, $landingMenuIds);
 
                 if ($roleId && ! $role instanceof ClientRole) {
                     abort(404);
@@ -185,7 +199,11 @@ class UserManagementRoleService
                     ? $this->clientRoles->updateRole($role, $payload)
                     : $this->clientRoles->createRole($payload);
 
-                $this->clientRoles->syncMods($role, $moduleIds);
+                if ($groupIds || $previousGroups) {
+                    $groups->syncMembership($role->savedDirectModules(), $groupIds ? $moduleIds : [], $login);
+                    $groups->syncRoleGroups($role, $groupIds, $login);
+                }
+                $this->clientRoles->syncMods($role, $effectiveIds);
                 $this->clientRoles->syncLandings($role, $landings);
 
                 $this->auditLogs->recordManual(
@@ -193,13 +211,15 @@ class UserManagementRoleService
                     ClientRole::class,
                     $role->id,
                     [
+                        'group_ids' => $previousGroups,
                         'module_ids' => $oldAccess['module_ids'],
                         'landing_menu_ids' => $oldAccess['landing_menu_ids'],
                         'can_manage_settings' => $oldAccess['can_manage_settings'],
                         'can_view_logs' => $oldAccess['can_view_logs'],
                     ],
                     [
-                        'module_ids' => $moduleIds,
+                        'group_ids' => $groupIds,
+                        'module_ids' => $effectiveIds,
                         'landing_menu_ids' => $landings,
                         'can_manage_settings' => $role->can_manage_settings,
                         'can_view_logs' => $role->can_view_logs,
@@ -211,7 +231,7 @@ class UserManagementRoleService
 
                 return $this->clientRoles->findForManagement($role->id) ?? $role;
             });
-        });
+        }, attempts: 3);
     }
 
     public function deleteRole(ClientLogin $login, int $roleId): void
@@ -279,7 +299,7 @@ class UserManagementRoleService
      * @param  array<int|string, int|string|null>  $landingMenuIds
      * @return array<int, int>
      */
-    private function landingMenuIds(array $moduleIds, array $landingMenuIds): array
+    public function landingMenuIds(array $moduleIds, array $landingMenuIds): array
     {
         if ($moduleIds === []) {
             return [];

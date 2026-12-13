@@ -3,11 +3,13 @@
 namespace Aldhi88\StarterKit\Livewire\Starter\UserManagement;
 
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
+use Aldhi88\StarterKit\Rules\Starter\StarterPasswordRules;
 use Aldhi88\StarterKit\Services\Starter\AuthenticatedLoginService;
 use Aldhi88\StarterKit\Services\Starter\UserManagementUserService;
 use Aldhi88\StarterKit\Support\Starter\StarterTheme;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -28,6 +30,17 @@ class Users extends Component
         $this->authenticatedLogins = $authenticatedLogins;
     }
 
+    #[Locked]
+    public ?int $manualResetId = null;
+
+    #[Locked]
+    public string $manualResetName = '';
+
+    public string $manualPassword = '';
+
+    public string $manualPasswordConfirmation = '';
+
+    #[Locked]
     public ?int $passwordResetUserId = null;
 
     public string $passwordResetUserName = '';
@@ -45,6 +58,44 @@ class Users extends Component
     public function mount(bool $embedded = false): void
     {
         $this->embedded = $embedded;
+    }
+
+    #[On('starter-user-manual-reset-request')]
+    public function prepareManualReset(int $id): void
+    {
+        $target = $this->users()->findPasswordResetTarget($this->login(), $id);
+        $this->cancelManualReset();
+        $this->manualResetId = $target->id;
+        $this->manualResetName = $target->name.' (@'.$target->username.')';
+    }
+
+    public function cancelManualReset(): void
+    {
+        $this->reset('manualResetId', 'manualResetName', 'manualPassword', 'manualPasswordConfirmation');
+        $this->resetValidation(['manualPassword', 'manualPasswordConfirmation']);
+    }
+
+    public function saveManualReset(): void
+    {
+        if ($this->manualResetId === null) {
+            return;
+        }
+
+        try {
+            $this->validate([
+                'manualPassword' => StarterPasswordRules::rules(),
+                'manualPasswordConfirmation' => ['required', 'string', 'same:manualPassword'],
+            ], ['manualPasswordConfirmation.same' => 'Konfirmasi password tidak cocok.'], [
+                'manualPassword' => 'password sementara',
+                'manualPasswordConfirmation' => 'konfirmasi password',
+            ]);
+            $this->users()->resetPassword($this->login(), $this->manualResetId, $this->manualPassword);
+        } finally {
+            $this->reset('manualPassword', 'manualPasswordConfirmation');
+        }
+
+        $this->cancelManualReset();
+        $this->dispatch('starter-toast', type: 'success', message: 'Password sementara disimpan tanpa mengirim email. User wajib menggantinya saat login.');
     }
 
     #[On('starter-user-reset-request')]

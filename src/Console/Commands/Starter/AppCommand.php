@@ -90,15 +90,15 @@ class AppCommand extends Command
 
     private function askRequired(string $label): string
     {
-        do {
+        while (true) {
             $value = trim((string) $this->ask($label.' (contoh: Human Resources)'));
 
-            if ($value === '' || mb_strlen($value) > 255) {
-                $this->components->error("{$label} wajib diisi dan maksimal 255 karakter.");
+            if ($value !== '' && mb_strlen($value) <= 255) {
+                return $value;
             }
-        } while ($value === '' || mb_strlen($value) > 255);
 
-        return $value;
+            $this->components->error("{$label} wajib diisi dan maksimal 255 karakter.");
+        }
     }
 
     private function askSubdomain(): string

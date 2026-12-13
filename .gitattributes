@@ -16,6 +16,11 @@
 /tests export-ignore
 /vendor export-ignore
 /node_modules export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/resources/css/pg-table.css export-ignore
+/resources/js/powergrid.js export-ignore
+/tools/scope-powergrid-css.mjs export-ignore
 /theme-intake export-ignore
 
 # Preserve runtime vendor distributions byte-for-byte.
