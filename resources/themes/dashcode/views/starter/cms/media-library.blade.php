@@ -3,14 +3,6 @@
     <div class="page-header mb-5" data-starter-region="page-header">
         <div class="dashcode-page-heading">
             <div><h2 class="page-title">{{ $mode === 'gallery' ? 'Galeri' : 'Pustaka Media' }}</h2><p class="text-secondary">{{ $mode === 'gallery' ? 'Telusuri gambar dan dokumen, atau buka album foto.' : 'Unggah file dan kelola gambar serta dokumen website.' }}</p></div>
-            @if ($mode === 'gallery')
-                <div class="cms-header-actions">
-                    @if (\Illuminate\Support\Facades\Route::has('cms.media.albums.index'))
-                        <a href="{{ route('cms.media.albums.index') }}" class="btn cms-btn-neutral" data-starter-navigate>Kelola Album</a>
-                    @endif
-                    <a href="{{ route('cms.media.index') }}" class="btn btn-primary" data-starter-navigate>@include('starter.cms.action-icon', ['action' => 'upload']) Unggah Media</a>
-                </div>
-            @endif
         </div>
     </div>
     @if ($mode === 'upload')
@@ -40,6 +32,14 @@
     @endif
     <section class="card min-w-0" data-starter-region="media-library">
         <div class="card-body p-5 space-y-4">
+            @if ($mode === 'gallery')
+                <div class="cms-header-actions">
+                    @if (\Illuminate\Support\Facades\Route::has('cms.media.albums.index'))
+                        <a href="{{ route('cms.media.albums.index') }}" class="btn cms-btn-neutral" data-starter-navigate>Kelola Album</a>
+                    @endif
+                    <a href="{{ route('cms.media.index') }}" class="btn btn-primary" data-starter-navigate>@include('starter.cms.action-icon', ['action' => 'upload']) Unggah Media</a>
+                </div>
+            @endif
             <div class="cms-media-toolbar" data-starter-region="media-toolbar">
                 <div class="cms-media-search"><label for="cms-library-search" class="form-label">Cari Media</label><input id="cms-library-search" type="search" class="form-control w-full margin-0" wire:model.live.debounce.350ms="search" placeholder="Cari nama media…" maxlength="100"></div>
                 <div><label for="cms-library-type" class="form-label">Jenis File</label><select id="cms-library-type" class="form-control w-full" wire:model.live="type"><option value="all">Semua file</option><option value="image">Gambar</option><option value="pdf">PDF</option></select></div>

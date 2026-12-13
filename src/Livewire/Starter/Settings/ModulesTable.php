@@ -25,6 +25,13 @@ class ModulesTable extends PowerGridComponent
 
     public bool $showFilters = true;
 
+    protected array $queryString = [
+        'filters.app_name.value' => ['as' => 'aplikasi', 'except' => '', 'history' => false],
+        'filters.name.value' => ['as' => 'nama', 'except' => '', 'history' => false],
+        'filters.code.value' => ['as' => 'kode', 'except' => '', 'history' => false],
+        'filters.desc.value' => ['as' => 'deskripsi', 'except' => '', 'history' => false],
+    ];
+
     private ModuleSettingsService $modules;
 
     private AppInterface $apps;
@@ -37,7 +44,7 @@ class ModulesTable extends PowerGridComponent
 
     public function setUp(): array
     {
-        $this->persist(['filters', 'sorting']);
+        $this->persist(['sorting']);
 
         return [
             'header' => PowerGrid::header()->includeViewOnTop('starter-shared::components.module-toolbar'),

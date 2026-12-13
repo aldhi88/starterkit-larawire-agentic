@@ -6,12 +6,6 @@
                     <h2 class="page-title">Manajemen User</h2>
                     <div class="text-secondary">Kelola user aktif, arsip, pemulihan, dan penghapusan permanen.</div>
                 </div>
-                <div class="col-auto ms-auto">
-                    <a href="{{ route('starter.user-management.users.create') }}" class="btn btn-primary" data-starter-navigate>
-                        @include('starter.templates.layouts.icon', ['name' => 'user-plus', 'class' => 'icon-sm me-1'])
-                        Tambah User
-                    </a>
-                </div>
             </div>
         </div>
     @endunless

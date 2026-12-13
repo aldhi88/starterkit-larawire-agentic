@@ -5,10 +5,6 @@
                 <h2 class="page-title">Manajemen User</h2>
                 <div class="text-secondary">Kelola user aktif, arsip, pemulihan, dan penghapusan permanen.</div>
             </div>
-            <a href="{{ route('starter.user-management.users.create') }}" class="btn btn-primary inline-flex items-center justify-center gap-2 self-start md:self-auto" data-starter-navigate>
-                @include('starter.templates.layouts.icon', ['name' => 'user-plus'])
-                <span>Tambah User</span>
-            </a>
         </div>
     @endunless
 

@@ -221,7 +221,7 @@ it('keeps role-form geometry aligned and its summary avatar centered across ever
         ->toContain('<div class="dashcode-page-heading w-full">')
         ->toContain('<div class="min-w-0" data-role-identity-panel')
         ->toContain('<div class="min-w-0" data-role-access-panel')
-        ->toContain('<div class="dashcode-responsive-row w-full">')
+        ->toContain('<div class="starter-form-save" data-starter-region="page-actions">')
         ->toContain('data-role-summary-avatar');
 
     foreach (['tabler', 'vuexy'] as $theme) {

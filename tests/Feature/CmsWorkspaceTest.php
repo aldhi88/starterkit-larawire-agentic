@@ -98,14 +98,16 @@ it('renders every CMS editor with its native theme and dedicated form actions', 
         }
         $editor = Livewire::test(ContentForm::class, ['resource' => $resource->value])
             ->assertOk()->assertSee('Simpan '.$resource->singular())->assertSee('Kembali')->assertDontSee('CMS /')
-            ->assertSeeHtml('data-starter-region="content-form"')->assertSeeInOrder(['Simpan '.$resource->singular(), 'Kembali']);
+            ->assertSeeHtml('data-starter-region="content-form"')->assertSeeInOrder(['Kembali', 'Simpan '.$resource->singular()]);
         $document = new DOMDocument;
         @$document->loadHTML($editor->html());
         $xpath = new DOMXPath($document);
         $formId = $xpath->evaluate('string(//form[starts-with(@id, "cms-content-form-")]/@id)');
         $saveButtons = $xpath->query('//button[@type="submit" and (@form="'.$formId.'" or ancestor::form[@id="'.$formId.'"])]');
         expect($formId)->not->toBe('')->and($saveButtons->length)->toBe(1)
-            ->and($saveButtons->item(0)->getAttribute('data-starter-region'))->toBe('page-actions');
+            ->and($saveButtons->item(0)->getAttribute('data-starter-region'))->toBe('page-actions')
+            ->and($xpath->query('//*[@data-starter-region="page-header"]//button')->length)->toBe(0)
+            ->and($xpath->query('//form//*[@class="starter-form-save"]//button[@type="submit"]')->length)->toBe(1);
     }
 })->with(['tabler', 'vuexy', 'dashcode']);
 
@@ -480,7 +482,7 @@ it('keeps the CMS guide usable when the developer replaces the named landing rou
     cmsWorkspaceTheme($theme);
     Route::setRoutes(new RouteCollection);
     expect(View::make('starter.cms.documentation', ['clientLogoUrl' => null, 'clientName' => 'CMS Test'])->render())
-        ->toContain('Panduan Penggunaan CMS', 'Kembali ke Beranda', 'href="'.url('/').'"');
+        ->toContain('Panduan Penggunaan CMS', 'data-starter-back', 'href="'.url('/').'"');
 })->with(['tabler', 'vuexy', 'dashcode']);
 
 it('validates empty Tabler posts on the server without browser validation', function (): void {

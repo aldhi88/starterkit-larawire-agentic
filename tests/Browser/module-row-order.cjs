@@ -61,8 +61,16 @@ async function check(browser, touch) {
         const table = page.locator('#module-list');
         const rows = page.locator(rowSelector);
         const filter = table.locator('select').filter({ has: page.getByText(appName, { exact: true }) });
+        const recordCount = table.locator('.starter-pg-record-count').first();
+        const unfilteredCount = await recordCount.innerText();
         await filter.selectOption({ label: appName });
         await rows.nth(1).waitFor();
+        await table.getByText('Filter aktif', { exact: true }).waitFor();
+        assert.equal(await table.locator('[data-cy="enabled-filters-clear-all"]').getAttribute('title'), 'Hapus semua');
+        const summary = table.locator('[data-cy="enabled-filters"]');
+        const label = await summary.getByText('Filter aktif', { exact: true }).boundingBox();
+        const pill = await summary.locator('[data-cy^="enabled-filters-clear-"]:not(button)').boundingBox();
+        assert.ok(Math.abs(label.y + label.height / 2 - pill.y - pill.height / 2) <= 1, 'Filter label and chip must align');
         const original = await rows.evaluateAll(nodes => nodes.map(node => node.dataset.pgRowId));
         const swapped = [original[1], original[0], ...original.slice(2)];
         let saves = 0;
@@ -103,6 +111,18 @@ async function check(browser, touch) {
         await page.reload();
         await expectOrder(page, original);
         assert.equal(saves, touch ? 2 : 4, 'Each intentional move must save exactly once');
+
+        const settings = page.locator('[data-starter-region="section-navigation"]');
+        await settings.getByRole('link', { name: 'Profil Perusahaan', exact: true }).click();
+        await page.waitForURL(location => location.searchParams.get('section') === 'company');
+        await settings.getByRole('link', { name: 'Notifikasi', exact: true }).click();
+        await page.waitForURL(location => location.searchParams.get('section') === 'notifications');
+        await settings.getByRole('link', { name: 'Modul', exact: true }).click();
+        await filter.waitFor();
+        assert.equal(await filter.inputValue(), '');
+        assert.equal(await recordCount.innerText(), unfilteredCount);
+        assert.equal(await table.locator('[data-module-handle]').count(), 0);
+        assert.equal(await table.getByText('Filter aktif', { exact: true }).count(), 0);
     } finally {
         await page.close();
     }

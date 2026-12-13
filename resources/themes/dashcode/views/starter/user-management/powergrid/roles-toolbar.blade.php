@@ -1,4 +1,8 @@
 <div class="p-4 starter-table-toolbar">
+    <a href="{{ route('starter.settings.roles.create') }}" class="btn btn-primary inline-flex items-center justify-center gap-2" data-starter-navigate>
+        @include('starter.templates.layouts.icon', ['name' => 'file-plus'])
+        <span>Tambah Role</span>
+    </a>
     <div class="flex items-center gap-3" data-starter-region="bulk-actions">
         <div class="starter-bulk-dropdown" x-data="{ open: false }" @click.outside="open = false">
             <button type="button" class="btn btn-sm btn-outline-dark inline-flex items-center gap-2" @click="open = !open" :class="{ 'show': open }" :aria-expanded="open">

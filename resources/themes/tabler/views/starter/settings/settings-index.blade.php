@@ -134,19 +134,6 @@
                                 <h3 class="card-title mb-1">{{ $activeSection['label'] }}</h3>
                                 <p class="text-secondary mb-0">{{ $activeSection['description'] }}</p>
                             </div>
-                            <div class="d-flex align-items-center gap-3">
-                                @if ($section === 'roles')
-                                    <a href="{{ route('starter.settings.roles.create') }}" class="btn btn-primary" data-starter-navigate>
-                                        @include('starter.templates.layouts.icon', ['name' => 'file-plus', 'class' => 'icon-sm me-1'])
-                                        Tambah Role
-                                    </a>
-                                @elseif ($section === 'users')
-                                    <a href="{{ route('starter.user-management.users.create') }}" class="btn btn-primary" data-starter-navigate>
-                                        @include('starter.templates.layouts.icon', ['name' => 'user-plus', 'class' => 'icon-sm me-1'])
-                                        Tambah User
-                                    </a>
-                                @endif
-                            </div>
                         </div>
                     </div>
                 @endif

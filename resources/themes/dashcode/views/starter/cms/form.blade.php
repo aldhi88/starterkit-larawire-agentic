@@ -14,7 +14,7 @@
                 <h2 class="page-title">{{ $resource === 'comments' ? 'Moderasi Komentar' : ($isCreating ? 'Tambah ' : 'Edit ').$cmsResource->singular() }}</h2>
             </div>
             <div class="shrink-0">
-                @include('starter-shared::cms.editor-actions')
+                @include('starter-shared::components.back-link', ['backUrl' => route($cmsResource->managementIndexRoute())])
             </div>
         </div>
     </div>
@@ -157,6 +157,9 @@
             </div>
         </div>
         @endif
+        <div class="starter-form-save">
+            @include('starter-shared::cms.editor-submit')
+        </div>
     </form>
     @if ($isContent)
         <livewire:cms.media-picker :owner-id="$this->getId()" :resource="$resource" :key="'cms-media-picker-'.$this->getId()" />

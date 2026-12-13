@@ -30,7 +30,7 @@
                     </p>
                 </div>
                 <div class="empty-action" data-starter-region="primary-action">
-                    @include('starter-shared::components.back-link', ['backUrl' => rtrim((string) config('app.url'), '/') ?: '/', 'backLabel' => 'Kembali ke Beranda', 'backNavigate' => false])
+                    @include('starter-shared::components.back-link', ['backUrl' => rtrim((string) config('app.url'), '/') ?: '/', 'backNavigate' => false])
                 </div>
                 <div class="text-secondary small mt-4" data-starter-region="status-metadata">
                     Kode error: <span class="font-monospace">@yield('code')</span>

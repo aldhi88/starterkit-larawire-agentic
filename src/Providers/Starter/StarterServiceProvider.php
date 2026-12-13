@@ -172,7 +172,7 @@ class StarterServiceProvider extends ServiceProvider
         $this->loadAppMigrations();
         $this->registerLivewireComponents();
         $this->configureApiDocumentation();
-        $this->configurePowerGridTranslations();
+        $this->app->booted(fn () => $this->configurePowerGridTranslations());
         View::addNamespace('errors', StarterTheme::viewPath('starter/errors'));
 
         $viewOverrides = app(StarterViewOverrideService::class);
@@ -370,8 +370,16 @@ class StarterServiceProvider extends ServiceProvider
 
     private function configurePowerGridTranslations(): void
     {
+        $locale = (string) config('app.locale');
+        // addLines marks this group as loaded, so read the vendor and host translations first.
+        Lang::load('livewire-powergrid', 'datatable', $locale);
         Lang::addLines([
             'datatable.buttons.clear_all_filters' => 'Hapus semua',
+            'datatable.buttons.soft_deletes' => 'Data yang dihapus',
+            'datatable.buttons.export' => 'Ekspor',
+            'datatable.buttons.filters_title' => 'Filter',
+            'datatable.buttons.apply_filters' => 'Terapkan',
+            'datatable.labels.active_filters' => 'Filter aktif',
             'datatable.labels.action' => 'Aksi',
             'datatable.labels.results_per_page' => 'Data per halaman',
             'datatable.labels.clear_filter' => 'Hapus filter',
@@ -390,6 +398,31 @@ class StarterServiceProvider extends ServiceProvider
             'datatable.multi_select.all' => 'Semua',
             'datatable.select.select' => 'Pilih',
             'datatable.select.all' => 'Semua',
+            'datatable.filter_builder.title' => 'Susun filter',
+            'datatable.filter_builder.trigger' => 'Filter',
+            'datatable.filter_builder.match_all' => 'Semua (DAN)',
+            'datatable.filter_builder.match_any' => 'Salah satu (ATAU)',
+            'datatable.filter_builder.match_prefix' => 'Penuhi',
+            'datatable.filter_builder.match_suffix' => 'kondisi berikut',
+            'datatable.filter_builder.and' => 'DAN',
+            'datatable.filter_builder.or' => 'ATAU',
+            'datatable.filter_builder.connector' => 'Penghubung',
+            'datatable.filter_builder.add_condition' => 'Tambah kondisi',
+            'datatable.filter_builder.apply' => 'Terapkan',
+            'datatable.filter_builder.reset' => 'Atur ulang',
+            'datatable.filter_builder.remove' => 'Hapus kondisi',
+            'datatable.filter_builder.column_placeholder' => 'Kolom',
+            'datatable.filter_builder.operator_placeholder' => 'Operator',
+            'datatable.filter_builder.value_placeholder' => 'Nilai',
+            'datatable.filter_builder.value_from' => 'Dari',
+            'datatable.filter_builder.value_to' => 'Sampai',
+            'datatable.filter_builder.no_value' => 'Tidak memerlukan nilai',
+            'datatable.filter_builder.no_conditions' => 'Belum ada kondisi',
+            'datatable.filter_builder.number.between' => 'Di antara',
+            'datatable.filter_builder.number.greater_equal' => 'Lebih besar atau sama dengan',
+            'datatable.filter_builder.number.less_equal' => 'Lebih kecil atau sama dengan',
+            'datatable.power_search.help' => 'Bantuan pencarian',
+            'datatable.power_search.hint' => 'Ketik kolom:nilai. Gunakan >, >=, <, atau <= untuk perbandingan, a..b untuk rentang, a,b untuk beberapa nilai, atau -kolom:nilai untuk mengecualikan. Klik contoh untuk menambahkannya.',
             'datatable.input_text_options.is' => 'Sama dengan',
             'datatable.input_text_options.is_not' => 'Tidak sama dengan',
             'datatable.input_text_options.contains' => 'Mengandung',
@@ -402,7 +435,7 @@ class StarterServiceProvider extends ServiceProvider
             'datatable.input_text_options.is_not_blank' => 'Tidak kosong',
             'datatable.input_text_options.is_empty' => 'Kosong atau tidak ada',
             'datatable.input_text_options.is_not_empty' => 'Tidak kosong dan ada',
-        ], (string) config('app.locale'), 'livewire-powergrid');
+        ], $locale, 'livewire-powergrid');
     }
 
     private function prepareApiDocumentation(): void

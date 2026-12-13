@@ -4,6 +4,10 @@
 <div class="card-body border-bottom-0 pt-3 pb-3">
     <div class="starter-table-toolbar">
 
+        <a href="{{ route('starter.settings.roles.create') }}" class="btn btn-primary" data-starter-navigate>
+            @include('starter.templates.layouts.icon', ['name' => 'file-plus', 'class' => 'icon-sm me-1'])
+            Tambah Role
+        </a>
         <div class="col-auto" data-starter-region="bulk-actions">
             <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
                 <button type="button" class="btn dropdown-toggle" @click="open = !open" :class="{ 'show': open }" :aria-expanded="open">

@@ -5,10 +5,6 @@
                 <h2 class="page-title">Roles</h2>
                 <div class="text-secondary">Kelola role tanpa mencampurkan daftar dengan form pengaturan akses.</div>
             </div>
-            <a href="{{ route('starter.settings.roles.create') }}" class="btn btn-primary inline-flex items-center justify-center gap-2 self-start md:self-auto" data-starter-navigate>
-                @include('starter.templates.layouts.icon', ['name' => 'file-plus'])
-                <span>Tambah Role</span>
-            </a>
         </div>
     @endunless
 

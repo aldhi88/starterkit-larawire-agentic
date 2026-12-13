@@ -15,8 +15,8 @@ async function checkLayout(page, width) {
     const moduleTable = page.locator('#module-list .starter-module-table');
     const tableFrame = await moduleTable.boundingBox();
     const moduleSearch = await moduleTable.getByRole('searchbox', { name: 'Cari modul', exact: true }).boundingBox();
-    assert.ok(Math.abs(tableFrame.x + tableFrame.width - moduleSearch.x - moduleSearch.width) <= 1,
-        'Module search must align with the right edge of the table frame');
+    const searchInset = tableFrame.x + tableFrame.width - moduleSearch.x - moduleSearch.width;
+    assert.ok(searchInset >= 15 && searchInset <= 19, 'Module search must sit inside the table gutter');
     assert.equal(await search.isVisible(), false);
     await groupTab.click();
     await search.waitFor();
@@ -92,6 +92,21 @@ async function checkRolePanel(page, origin, width) {
     const direct = panel.getByRole('radio', { name: 'Pilih modul langsung', exact: true });
     const groups = panel.getByRole('radio', { name: 'Gunakan grup modul', exact: true });
     await direct.waitFor();
+    const header = page.locator('[data-starter-region="page-header"]');
+    assert.deepEqual((await header.locator('a,button').allTextContents()).map(text => text.trim()), ['Kembali']);
+    const save = page.locator('#role-form button[type="submit"]');
+    assert.equal(await save.count(), 1);
+    for (const fraction of [0, 0.5, 1]) {
+        await page.evaluate(ratio => window.scrollTo({
+            top: (document.documentElement.scrollHeight - innerHeight) * ratio,
+            behavior: 'instant',
+        }), fraction);
+        assert.ok(await save.evaluate(button => {
+            const box = button.getBoundingClientRect();
+            return box.top >= 0 && box.bottom <= innerHeight &&
+                button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        }), 'The save button must be visible and clickable while scrolling');
+    }
     const heading = await identity.getByRole('heading', { name: 'Akses Sistem Khusus' }).boundingBox();
     const firstSwitch = await identity.locator('[data-role-system-access] label').first().boundingBox();
     const gap = firstSwitch.y - heading.y - heading.height;

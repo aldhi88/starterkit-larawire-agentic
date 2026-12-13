@@ -28,7 +28,7 @@ foreach ($comments as $comment) {
     <header class="dashcode-landing-nav" data-starter-region="page-header">
 
             @include('starter.templates.components.company-brand')
-            @include('starter-shared::components.back-link', ['backUrl' => url('/'), 'backLabel' => 'Kembali ke Beranda', 'backNavigate' => false])
+            @include('starter-shared::components.back-link', ['backUrl' => url('/'), 'backNavigate' => false])
 
     </header>
     <section class="container mx-auto p-6 space-y-5" data-starter-region="primary-content">

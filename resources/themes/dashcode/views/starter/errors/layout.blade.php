@@ -26,7 +26,7 @@
                 <h1 id="error-title">@yield('title')</h1>
                 <p>@yield('message')</p>
             </div>
-            <div data-starter-region="primary-action">@include('starter-shared::components.back-link', ['backUrl' => rtrim((string) config('app.url'), '/') ?: '/', 'backLabel' => 'Kembali ke Beranda', 'backNavigate' => false])</div>
+            <div data-starter-region="primary-action">@include('starter-shared::components.back-link', ['backUrl' => rtrim((string) config('app.url'), '/') ?: '/', 'backNavigate' => false])</div>
             <div class="text-secondary small mt-4" data-starter-region="status-metadata">
                 Kode error: <span class="font-monospace">{{ $errorCode }}</span>
             </div>

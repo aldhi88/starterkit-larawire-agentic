@@ -5,7 +5,7 @@
                 <div class="text-secondary">Atur identitas akun, role, dan status akun.</div>
             </div>
             <div class="ml-auto">
-                @include('starter-shared::components.back-link', ['backUrl' => route('starter.settings', ['section' => 'users']), 'backLabel' => 'Kembali ke Users'])
+                @include('starter-shared::components.back-link', ['backUrl' => route('starter.settings', ['section' => 'users'])])
             </div>
     </div>
 
@@ -109,15 +109,6 @@
                             @endif
                         </div>
                     </div>
-                    <div class="card-footer" data-starter-region="page-actions">
-                        <div class="dashcode-actions starter-settings-actions">
-                            <button type="submit" class="btn btn-primary">
-                                @include('starter.templates.layouts.icon', ['name' => 'check', 'class' => 'icon-sm'])
-                                Simpan User
-                            </button>
-                            @include('starter-shared::components.back-link', ['backUrl' => route('starter.settings', ['section' => 'users']), 'backLabel' => 'Kembali'])
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -183,6 +174,12 @@
                     </div>
                 </div>
             </div>
+        </div>
+        <div class="starter-form-save" data-starter-region="page-actions">
+            <button type="submit" class="btn btn-primary">
+                @include('starter.templates.layouts.icon', ['name' => 'check', 'class' => 'icon-sm'])
+                Simpan User
+            </button>
         </div>
     </form>
 </div>

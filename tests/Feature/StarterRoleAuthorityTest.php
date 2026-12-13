@@ -341,7 +341,7 @@ it('preserves legacy module order on upgrade and moves relative to modules in th
     expect(fn () => $service->move($app->id, $d, $a, true))->toThrow(HttpException::class);
 });
 
-it('restores application-specific row reordering from the module table filter', function (string $theme): void {
+it('resets module filters on a fresh visit and retains the saved application order', function (string $theme): void {
     app()->register(PowerGridServiceProvider::class);
     app()->bind(AppInterface::class, AppRepository::class);
     config(['starter.theme' => $theme, 'livewire-powergrid.filter' => 'inline', 'livewire-powergrid.persist_driver' => 'session']);
@@ -360,7 +360,16 @@ it('restores application-specific row reordering from the module table filter', 
     expect(app(AppModInterface::class)->forApp($app)->modelKeys())->toBe([$second->id, $first->id])
         ->and($external->fresh()->display_order)->toBeNull();
 
-    Livewire::test(ModulesTable::class)->assertSet('filters.app_name.value', (string) $app->id)
+    // A session created by an older package version can still contain filters.
+    session()->put('pg7:starter-modules-table', json_encode(['filters' => $table->get('filters')], JSON_THROW_ON_ERROR));
+
+    Livewire::test(ModulesTable::class)
+        ->assertSee('Gamma module')->assertSee('Alpha module')->assertDontSeeHtml('data-module-handle="');
+
+    Livewire::withQueryParams(['aplikasi' => $app->id, 'kode' => 'alpha'])->test(ModulesTable::class)
+        ->assertSee('Alpha module')->assertDontSee('Beta module')->assertDontSee('Gamma module');
+
+    Livewire::withQueryParams(['aplikasi' => $app->id])->test(ModulesTable::class)
         ->assertSeeHtmlInOrder(['data-module-handle="'.$second->id.'"', 'data-module-handle="'.$first->id.'"'])
         ->call('sortBy', 'name')->assertSee('Gunakan urutan modul')->assertDontSeeHtml('data-module-handle="'.$second->id.'"')
         ->call('useModuleOrder')->assertSee('Tahan dan seret baris')

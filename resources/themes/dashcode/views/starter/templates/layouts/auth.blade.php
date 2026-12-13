@@ -68,7 +68,7 @@
 
                         @if (($title ?? null) !== 'Layar Dikunci')
                             <div class="mt-6 text-center">
-                                @include('starter-shared::components.back-link', ['backUrl' => route('landing'), 'backLabel' => 'Kembali ke landing page'])
+                                @include('starter-shared::components.back-link', ['backUrl' => route('landing')])
                             </div>
                         @endif
                     </div>

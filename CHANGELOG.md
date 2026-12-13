@@ -5,9 +5,20 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-13
+
 ### Fixed
 
 - Drag a module by its row or six-dot grip after selecting an application. Row actions and keyboard reordering remain available.
+
+- Reopening the module directory from Settings shows all applications. Reloading a filtered URL preserves the selected filters.
+- PowerGrid displays Indonesian filter labels and consistent table spacing across DashCode, Tabler and Vuexy.
+- Page titles reserve their action area for a single `Kembali` link, which returns to the previous browser entry or a contextual destination on a direct visit. Role, user and CMS forms provide a single sticky save button. Create and media actions sit with the lists they affect.
+
+### Upgrade
+
+- For an existing 2.0.x installation, run `composer update aldhi88/starterkit-larawire-agentic`, then `php artisan starter:sync`. This patch requires no database migration or environment change.
+- Run `php artisan starter:views-status` and merge updated defaults into any published custom views. To roll back, restore the host's tested v2.0.0 lockfile and matching view overrides, then reinstall dependencies and sync assets.
 
 ## [2.0.0] - 2026-12-13
 

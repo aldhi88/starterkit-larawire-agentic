@@ -411,7 +411,7 @@ td.cms-count-column { font-variant-numeric:tabular-nums; }
 .cms-card-item-avatar { width:2rem;height:2rem;object-fit:cover;border-radius:.25rem;flex:none; }
 .cms-card-item-number { font-size:.8125rem;font-variant-numeric:tabular-nums; }
 .cms-card-item-toggle > .icon { width:1rem;height:1rem;flex:none; }
-.cms-card-item-actions { display:flex;gap:.25rem; }
+.cms-card-item-actions { display:flex;flex-wrap:wrap;gap:.5rem; }
 .cms-card-item-actions .icon { width:1rem;height:1rem;margin:0; }
 .cms-card-item-body { border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);padding:1rem; }
 .cms-card-item-wide { grid-column:1/-1; }
@@ -654,3 +654,6 @@ td.cms-count-column { font-variant-numeric:tabular-nums; }
     [data-starter-theme="vuexy"] [data-cms-workspace] .cms-header-actions > .btn { padding-inline:.75rem; }
     [data-starter-theme="dashcode"] [data-cms-workspace] .dashcode-page-heading > :is(.cms-header-actions,:has(> .cms-header-actions)) { width:100%; }
 }
+
+.starter-list-actions { padding: 1rem 1rem 0; }
+.cms-dashboard-guide { margin-block-start: 1rem; }

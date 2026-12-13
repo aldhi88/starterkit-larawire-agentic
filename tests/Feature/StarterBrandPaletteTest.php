@@ -33,7 +33,7 @@ it('renders every error with the active palette without requiring a stylesheet r
 
     foreach (['400', '401', '403', '404', '405', '408', '419', '422', '429', '500', '503', '4xx', '5xx'] as $code) {
         $html = view('errors::'.$code, ['exception' => new HttpException($code === '4xx' ? 418 : 502)])->render();
-        expect($html)->toContain('noindex, nofollow', 'Kembali ke Beranda')
+        expect($html)->toContain('noindex, nofollow', 'data-starter-back')
             ->not->toContain('/starter/brand.css');
         if ($branded) {
             expect($html)->toContain('data-starter-brand', '<style data-starter-brand-stylesheet>', '--starter-brand-primary:#B4232D', 'starter-back-link');
@@ -157,6 +157,6 @@ it('shows a landing return link in every theme login layout', function (): void 
         $source = file_get_contents(StarterPaths::path("resources/themes/{$theme}/views/starter/templates/layouts/auth.blade.php"));
 
         expect($source)->toContain("route('landing')")
-            ->toContain('Kembali ke landing page');
+            ->toContain('starter-shared::components.back-link');
     }
 });

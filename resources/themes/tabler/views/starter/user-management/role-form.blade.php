@@ -63,15 +63,7 @@
                 </div>
             </div>
             <div class="col-12 col-md-auto align-self-md-end">
-                <div class="btn-list starter-settings-actions">
-                    @if (! $isSuperuserRole)
-                        <button type="submit" form="role-form" class="btn btn-primary">
-                            @include('starter.templates.layouts.icon', ['name' => 'check', 'class' => 'icon-sm me-1'])
-                            {{ $isCreating ? 'Simpan Role' : 'Simpan Perubahan' }}
-                        </button>
-                    @endif
-                    @include('starter-shared::components.back-link', ['backUrl' => route('starter.settings', ['section' => 'roles']), 'backLabel' => 'Kembali'])
-                </div>
+                @include('starter-shared::components.back-link', ['backUrl' => route('starter.settings', ['section' => 'roles'])])
             </div>
         </div>
     </div>
@@ -386,24 +378,20 @@
                     @error('roleAccess') <div class="text-danger small px-3 py-2" role="alert">{{ $message }}</div> @enderror
                     @error('roleForm.module_ids.*') <div class="text-danger small px-3 py-2">{{ $message }}</div> @enderror
 
-                    <div class="card-footer position-sticky bottom-0 z-2 bg-body shadow-sm" data-starter-region="page-actions">
-                        <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
-                            @if ($isSuperuserRole)
-                                <div class="text-secondary small">Role sistem hanya dapat dilihat.</div>
-                            @endif
-                            <div class="d-flex flex-nowrap gap-2 ms-sm-auto">
-                                @if (! $isSuperuserRole)
-                                    <button type="submit" class="btn btn-primary">
-                                        @include('starter.templates.layouts.icon', ['name' => 'check', 'class' => 'icon-sm me-1'])
-                                        {{ $isCreating ? 'Simpan Role' : 'Simpan Perubahan' }}
-                                    </button>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
+                    @if ($isSuperuserRole)
+                        <div class="card-footer text-secondary small">Role sistem hanya dapat dilihat.</div>
+                    @endif
                 </div>
             </div>
         </div>
+        @if (! $isSuperuserRole)
+            <div class="starter-form-save" data-starter-region="page-actions">
+                <button type="submit" class="btn btn-primary">
+                    @include('starter.templates.layouts.icon', ['name' => 'check', 'class' => 'icon-sm me-1'])
+                    {{ $isCreating ? 'Simpan Role' : 'Simpan Perubahan' }}
+                </button>
+            </div>
+        @endif
     </form>
 
     @include('starter.templates.components.danger-modal', [

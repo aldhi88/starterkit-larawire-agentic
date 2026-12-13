@@ -14,9 +14,6 @@
     <div class="page-header mb-5" data-starter-region="page-header">
         <div class="dashcode-page-heading w-full">
             <div class="min-w-0"><h2 class="page-title">Beranda</h2><div class="text-secondary mt-1">Pilih modul untuk mengelola isi website.</div></div>
-            @if (\Illuminate\Support\Facades\Route::has('starter.cms.documentation'))
-                <div class="shrink-0 cms-header-actions"><a href="{{ route('starter.cms.documentation') }}" target="_blank" rel="noopener noreferrer" class="btn cms-btn-neutral">@include('starter.cms.action-icon', ['action' => 'guide']) Panduan Penggunaan CMS</a></div>
-            @endif
         </div>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" data-starter-region="dashboard-summary">
@@ -40,4 +37,7 @@
         @endforeach
     </div>
     @if (empty($summary))<div class="alert alert-info" role="note">Belum ada modul konten yang dapat Anda kelola. Hubungi pengelola role untuk memberikan akses.</div>@endif
+    @if (\Illuminate\Support\Facades\Route::has('starter.cms.documentation'))
+        <div class="cms-dashboard-guide"><a href="{{ route('starter.cms.documentation') }}" target="_blank" rel="noopener noreferrer" class="btn cms-btn-neutral">@include('starter.cms.action-icon', ['action' => 'guide']) Panduan Penggunaan CMS</a></div>
+    @endif
 </div>

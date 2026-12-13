@@ -413,8 +413,8 @@
         "starter/user-management/user-form.blade.php": [
             "page-header",
             "identity-form",
-            "page-actions",
-            "role-access"
+            "role-access",
+            "page-actions"
         ],
         "starter/logs/activity-log-index.blade.php": [
             "page-header",

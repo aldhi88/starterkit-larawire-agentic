@@ -30,7 +30,7 @@
                 {{ $slot }}
                 @if (($title ?? null) !== 'Layar Dikunci')
                     <div class="text-center mt-4">
-                        @include('starter-shared::components.back-link', ['backUrl' => route('landing'), 'backLabel' => 'Kembali ke landing page'])
+                        @include('starter-shared::components.back-link', ['backUrl' => route('landing')])
                     </div>
                 @endif
                 <footer class="text-center mt-6" data-starter-region="page-footer">{{ now()->year }} © {{ config('app.name') }}</footer>
