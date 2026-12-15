@@ -7,9 +7,13 @@
     </div>
     <div class="menu-inner-shadow"></div>
     <ul class="menu-inner py-1">
-        <li class="menu-header small"><span class="menu-header-text">Menu Utama</span></li>
-        @forelse ($sidebarMods as $mod)
-            @foreach ($mod['menus'] as $menu)
+        @forelse ($navigationGroups ?? $sidebarMods as $group)
+            @if (isset($group['label']))
+                <li class="menu-header small"><span class="menu-header-text">{{ $group['label'] }}</span></li>
+            @elseif ($loop->first)
+                <li class="menu-header small"><span class="menu-header-text">Menu Utama</span></li>
+            @endif
+            @foreach ($group['menus'] as $menu)
                 @include('starter.templates.layouts.menu-item', ['menu' => $menu])
             @endforeach
         @empty

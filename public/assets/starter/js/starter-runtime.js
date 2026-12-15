@@ -20,6 +20,50 @@ window.StarterTemplate = Object.assign(window.StarterTemplate || {}, {
     isSameNavigationUrl(url, compareUrl = window.location.href) {
         return this.normalizeNavigationUrl(url) === this.normalizeNavigationUrl(compareUrl);
     },
+    menuOrder() {
+        const lists = new Map();
+        return {
+            removeKey: '',
+            prepare(target) {
+                if (!window.Sortable || !target.closest('[data-nav-key]')) return;
+                for (const [node, instance] of lists) {
+                    if (!node.isConnected) {
+                        instance.destroy();
+                        lists.delete(node);
+                    }
+                }
+                for (const node of this.$el.querySelectorAll('[data-menu-container]')) {
+                    if (lists.has(node)) continue;
+                    const container = node.dataset.menuContainer;
+                    const groups = container === 'groups';
+                    const instance = window.Sortable.create(node, {
+                        group: node.classList.contains('navigation-roots') ? 'root-menus' : container,
+                        draggable: '>[data-nav-key]',
+                        handle: groups ? '.navigation-caption' : '.navigation-row',
+                        filter: 'button:not(.navigation-grip), input, select, a',
+                        preventOnFilter: false,
+                        delayOnTouchOnly: true,
+                        delay: 180,
+                        supportPointer: false,
+                        animation: 140,
+                        ghostClass: 'module-row-ghost',
+                        onEnd: ({ item, from, to, oldIndex, newDraggableIndex }) => {
+                            // Undo the DOM move so Livewire can morph from its original keyed tree.
+                            item.remove();
+                            from.insertBefore(item, from.children[oldIndex] ?? null);
+                            if (from === to && oldIndex === newDraggableIndex) return;
+                            this.$wire.move(item.dataset.navKey, to.dataset.menuContainer, newDraggableIndex);
+                        },
+                    });
+                    lists.set(node, instance);
+                }
+            },
+            destroy() {
+                for (const instance of lists.values()) instance.destroy();
+                lists.clear();
+            },
+        };
+    },
     moduleRowOrder() {
         let sortable;
         return {

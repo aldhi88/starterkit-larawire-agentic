@@ -20,6 +20,7 @@ use Aldhi88\StarterKit\Contracts\Starter\AppRouteInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientLoginInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientRoleInterface;
+use Aldhi88\StarterKit\Contracts\Starter\MenuLayoutInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ModuleGroupInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ModuleOrderInterface;
 use Aldhi88\StarterKit\Contracts\Starter\StarterConfigInterface;
@@ -45,6 +46,7 @@ use Aldhi88\StarterKit\Livewire\Starter\Logs\ActivityLogIndex;
 use Aldhi88\StarterKit\Livewire\Starter\Logs\ActivityLogsTable;
 use Aldhi88\StarterKit\Livewire\Starter\Profile\EditMyProfile;
 use Aldhi88\StarterKit\Livewire\Starter\Settings\ClientProfile;
+use Aldhi88\StarterKit\Livewire\Starter\Settings\MenuManager;
 use Aldhi88\StarterKit\Livewire\Starter\Settings\ModuleGroups;
 use Aldhi88\StarterKit\Livewire\Starter\Settings\ModulesTable;
 use Aldhi88\StarterKit\Livewire\Starter\Settings\NotificationSettings;
@@ -66,6 +68,7 @@ use Aldhi88\StarterKit\Repositories\Starter\AppRouteRepository;
 use Aldhi88\StarterKit\Repositories\Starter\ClientLoginRepository;
 use Aldhi88\StarterKit\Repositories\Starter\ClientRepository;
 use Aldhi88\StarterKit\Repositories\Starter\ClientRoleRepository;
+use Aldhi88\StarterKit\Repositories\Starter\MenuLayoutRepository;
 use Aldhi88\StarterKit\Repositories\Starter\ModuleGroupRepository;
 use Aldhi88\StarterKit\Repositories\Starter\StarterConfigRepository;
 use Aldhi88\StarterKit\Services\Cms\CmsManager;
@@ -74,6 +77,7 @@ use Aldhi88\StarterKit\Services\Starter\AuditLogService;
 use Aldhi88\StarterKit\Services\Starter\AuthenticatedLoginService;
 use Aldhi88\StarterKit\Services\Starter\LoginHumanChallengeService;
 use Aldhi88\StarterKit\Services\Starter\LoginOtpMailService;
+use Aldhi88\StarterKit\Services\Starter\MenuLayoutService;
 use Aldhi88\StarterKit\Services\Starter\SecuritySettingsService;
 use Aldhi88\StarterKit\Services\Starter\SettingsOverviewService;
 use Aldhi88\StarterKit\Services\Starter\StarterCmsInstaller;
@@ -121,6 +125,7 @@ class StarterServiceProvider extends ServiceProvider
         $this->prepareApiDocumentation();
 
         $this->app->bind(AppInterface::class, AppRepository::class);
+        $this->app->bind(MenuLayoutInterface::class, MenuLayoutRepository::class);
         $this->app->bind(ModuleGroupInterface::class, ModuleGroupRepository::class);
         $this->app->bind(AppModInterface::class, AppModRepository::class);
         $this->app->bind(AppModSettingsInterface::class, AppModRepository::class);
@@ -138,6 +143,7 @@ class StarterServiceProvider extends ServiceProvider
         $this->app->scoped(SecuritySettingsService::class);
         $this->app->scoped(SettingsOverviewService::class);
         $this->app->scoped(StarterConfigService::class);
+        $this->app->scoped(MenuLayoutService::class);
         $this->app->scoped(StarterContextService::class);
         $this->app->scoped(TemporaryPasswordMailService::class);
         $this->app->scoped(TwoFactorAuthenticationService::class);
@@ -250,6 +256,7 @@ class StarterServiceProvider extends ServiceProvider
             'starter.profile.edit-my-profile' => EditMyProfile::class,
             'starter.settings.client-profile' => ClientProfile::class,
             'starter.settings.security-settings' => SecuritySettings::class,
+            'starter.settings.menu-manager' => MenuManager::class,
             'starter.settings.module-groups' => ModuleGroups::class,
             'starter.settings.modules-table' => ModulesTable::class,
             'starter.settings.settings-index' => SettingsIndex::class,

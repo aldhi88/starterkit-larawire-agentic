@@ -12,16 +12,24 @@
                 <h3 class="card-title" id="module-edit-title">Edit modul</h3>
                 <div class="small text-secondary">{{ $moduleContext }}</div>
             </div>
-            <div>
-                <label class="form-label" for="module-name">Nama modul</label>
-                <input class="form-control" id="module-name" wire:model="moduleName" required autofocus maxlength="255">
-                @error('moduleName') <div class="text-danger small" role="alert">{{ $message }}</div> @enderror
-            </div>
-            <div>
-                <label class="form-label" for="module-description">Deskripsi</label>
-                <textarea class="form-control" id="module-description" wire:model="moduleDescription" rows="4" maxlength="2000"></textarea>
-                @error('moduleDescription') <div class="text-danger small" role="alert">{{ $message }}</div> @enderror
-            </div>
+            @foreach (['name' => ['Nama modul', 'customName', 'moduleName'], 'desc' => ['Deskripsi', 'customDescription', 'moduleDescription']] as $key => [$caption, $flag, $field])
+                <div class="access-field" wire:key="module-field-{{ $key }}">
+                    <label class="navigation-switch">
+                        <input type="checkbox" role="switch" wire:model="{{ $flag }}">
+                        <span>Gunakan {{ $key === 'name' ? 'nama' : 'deskripsi' }} kustom</span>
+                    </label>
+                    <div class="navigation-default text-secondary">Bawaan · {{ $moduleDefaults[$key] ?: 'Tanpa deskripsi' }}</div>
+                    <div x-show="$wire.{{ $flag }}" x-cloak>
+                        <label class="form-label" for="module-{{ $key === 'name' ? 'name' : 'description' }}">{{ $caption }}</label>
+                        @if ($key === 'name')
+                            <input class="form-control" id="module-name" wire:model="moduleName" maxlength="255">
+                        @else
+                            <textarea class="form-control" id="module-description" wire:model="moduleDescription" rows="3" maxlength="2000"></textarea>
+                        @endif
+                        @error($field) <div class="text-danger small" role="alert">{{ $message }}</div> @enderror
+                    </div>
+                </div>
+            @endforeach
             <div class="starter-settings-actions">
                 <button type="button" class="btn btn-link" wire:click="cancelModuleEdit" wire:loading.attr="disabled">Batal</button>
                 <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">Simpan perubahan</button>

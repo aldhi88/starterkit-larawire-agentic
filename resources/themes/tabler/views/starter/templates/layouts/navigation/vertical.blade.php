@@ -30,12 +30,17 @@
                     <div class="fw-semibold text-truncate" data-starter-current-app-name>{{ $currentAppName ?? 'App' }}</div>
                 </li>
 
-                <li class="nav-item px-0 px-lg-3 pt-3 pb-1 mb-1">
-                    <span class="subheader">Menu Utama</span>
-                </li>
-
-                @forelse ($sidebarMods as $mod)
-                    @foreach ($mod['menus'] as $menu)
+                @forelse ($navigationGroups ?? $sidebarMods as $group)
+                    @if (isset($group['label']))
+                        <li class="nav-item px-0 px-lg-3 pt-3 pb-1 mb-1">
+                            <span class="subheader">{{ $group['label'] }}</span>
+                        </li>
+                    @elseif ($loop->first)
+                        <li class="nav-item px-0 px-lg-3 pt-3 pb-1 mb-1">
+                            <span class="subheader">Menu Utama</span>
+                        </li>
+                    @endif
+                    @foreach ($group['menus'] as $menu)
                         @include('starter.templates.layouts.menu-item', ['menu' => $menu])
                     @endforeach
                 @empty

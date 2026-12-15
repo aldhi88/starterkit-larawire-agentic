@@ -37,7 +37,7 @@
                     <div class="fw-semibold text-truncate" data-starter-current-app-name>{{ $currentAppName ?? 'App' }}</div>
                 </li>
 
-                @forelse ($sidebarMods as $mod)
+                @forelse ($horizontalGroups ?? $sidebarMods as $mod)
                     @foreach ($mod['menus'] as $menu)
                         @include('starter.templates.layouts.menu-item-horizontal', ['menu' => $menu])
                     @endforeach

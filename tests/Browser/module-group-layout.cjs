@@ -46,6 +46,8 @@ async function checkLayout(page, width) {
     await listTab.click();
     await page.locator('#module-list').waitFor();
     await listTab.press('End');
+    await page.getByRole('tabpanel', { name: 'Daftar menu' }).waitFor();
+    await page.getByRole('tab', { name: 'Daftar menu' }).press('ArrowLeft');
     await name.waitFor();
     assert.equal(await name.inputValue(), 'Draft');
     const nameBox = await name.boundingBox();

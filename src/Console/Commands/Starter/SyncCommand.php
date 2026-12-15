@@ -424,6 +424,15 @@ class SyncCommand extends Command
             $this->fail("App [{$subdomain}] dashboard module must include a default page menu for [{$subdomain}.dashboard].");
         }
 
+        $groups = $config['menu_groups'] ?? [];
+        if (! is_array($groups)) {
+            $this->fail("App [{$subdomain}] menu_groups must be a map of codes to labels.");
+        }
+        foreach ($groups as $code => $label) {
+            if (! is_string($code) || ! preg_match('/^[a-z][a-z0-9_-]*$/', $code) || ! is_string($label) || blank($label)) {
+                $this->fail("Invalid menu group in [{$subdomain}].");
+            }
+        }
         foreach ($config['mods'] as $modCode => $modConfig) {
             if (! is_string($modCode) || preg_match('/^[a-z0-9][a-z0-9_-]*$/', $modCode) !== 1) {
                 $this->fail("Invalid module code [{$modCode}] in app [{$subdomain}]. Use lowercase letters, numbers, underscore, or hyphen.");
@@ -434,6 +443,8 @@ class SyncCommand extends Command
             }
 
             $this->validateMenus($subdomain, $modCode, $modConfig['menus'] ?? [], $sourceRouteNames);
+            $codes = [];
+            $this->validateMenuKeys($modConfig['menus'] ?? [], $groups, $codes);
         }
 
         $sourceRouteNames
@@ -445,6 +456,23 @@ class SyncCommand extends Command
                     $this->fail("Route [{$name}] is not owned by a configured module [{$subdomain}.{$modCode}].");
                 }
             });
+    }
+
+    private function validateMenuKeys(array $menus, array $groups, array &$codes, bool $nested = false): void
+    {
+        foreach ($menus as $menu) {
+            if (isset($menu['group']) && ($nested || ! is_string($menu['group']) || ! isset($groups[$menu['group']]))) {
+                $this->fail("Menu [{$menu['label']}] must reference a defined group at the root level.");
+            }
+            if (isset($menu['code'])) {
+                $code = $menu['code'];
+                if (! is_string($code) || ! preg_match('/^[a-z0-9][a-z0-9_-]*$/', $code) || isset($codes[$code])) {
+                    $this->fail("Menu [{$menu['label']}] needs a unique code in its module.");
+                }
+                $codes[$code] = true;
+            }
+            $this->validateMenuKeys($menu['children'] ?? [], $groups, $codes, true);
+        }
     }
 
     /**

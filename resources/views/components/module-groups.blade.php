@@ -82,7 +82,7 @@
     @else
         <header class="access-page-heading" data-starter-region="section-header">
             <h3 class="card-title">Grup modul</h3>
-            <p class="text-secondary">Gabungkan modul yang sering dipakai bersama, lalu pilih grupnya saat mengatur role.</p>
+            <p class="text-secondary">Kelompokkan modul untuk memberikan beberapa hak akses sekaligus saat mengatur role.</p>
         </header>
         <div class="access-toolbar">
             <label class="access-search">

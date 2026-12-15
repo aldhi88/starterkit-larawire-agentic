@@ -22,9 +22,13 @@
 
     <nav class="sidebar-menus" data-starter-navigation>
         <ul class="sidebar-menu">
-            <li class="sidebar-menu-title">Menu Utama</li>
-            @forelse ($sidebarMods as $mod)
-                @foreach ($mod['menus'] as $menu)
+            @forelse ($navigationGroups ?? $sidebarMods as $group)
+                @if (isset($group['label']))
+                    <li class="sidebar-menu-title">{{ $group['label'] }}</li>
+                @elseif ($loop->first)
+                    <li class="sidebar-menu-title">Menu Utama</li>
+                @endif
+                @foreach ($group['menus'] as $menu)
                     @include('starter.templates.layouts.menu-item', ['menu' => $menu])
                 @endforeach
             @empty

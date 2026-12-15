@@ -137,6 +137,14 @@ After route, module, or menu definitions change, synchronize code metadata:
 php artisan starter:sync
 ```
 
+### Navigation by application and role
+
+Under **Pengaturan → Modul**, use **Daftar modul** to customize module names and descriptions independently. Turning a switch off restores the configured default. **Grup modul** manages access grants. **Daftar menu** organizes navigation.
+
+Choose an App and **Semua role** or a specific role. Add headings, drag menus across groups, and select **Simpan menu**. The eye controls visibility and the pencil edits the label, icon or group. Children stay under their parent. **Reset ke bawaan** restores the shared layout for a role or code defaults for the shared layout.
+
+Existing configurations work as before. To define groups in code, add `'menu_groups' => ['services' => 'Services']` at App level in `config/apps/<app>.php` and `'group' => 'services'` to a root menu. Give new menus permanent module-unique `code` values. On upgrade, run `php artisan starter:sync` locally to create `starter_menu_layouts`. Check `php artisan starter:views-status` and merge navigation changes into any customized Blade overrides. Use `php artisan starter:deploy` in production.
+
 ### Login human challenge
 
 Fresh installations enable a five-unique-digit challenge on the login form.

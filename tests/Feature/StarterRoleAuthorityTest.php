@@ -6,6 +6,7 @@ use Aldhi88\StarterKit\Contracts\Starter\AppModInterface;
 use Aldhi88\StarterKit\Contracts\Starter\AppModSettingsInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientLoginInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientRoleInterface;
+use Aldhi88\StarterKit\Contracts\Starter\MenuLayoutInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ModuleGroupInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ModuleOrderInterface;
 use Aldhi88\StarterKit\Http\Middleware\Starter\StarterAdmin;
@@ -21,8 +22,10 @@ use Aldhi88\StarterKit\Repositories\Starter\AppModRepository;
 use Aldhi88\StarterKit\Repositories\Starter\AppRepository;
 use Aldhi88\StarterKit\Repositories\Starter\ClientLoginRepository;
 use Aldhi88\StarterKit\Repositories\Starter\ClientRoleRepository;
+use Aldhi88\StarterKit\Repositories\Starter\MenuLayoutRepository;
 use Aldhi88\StarterKit\Repositories\Starter\ModuleGroupRepository;
 use Aldhi88\StarterKit\Services\Starter\AuditLogService;
+use Aldhi88\StarterKit\Services\Starter\MenuLayoutService;
 use Aldhi88\StarterKit\Services\Starter\ModuleGroupService;
 use Aldhi88\StarterKit\Services\Starter\ModuleSettingsService;
 use Aldhi88\StarterKit\Services\Starter\UserManagementRoleService;
@@ -170,6 +173,13 @@ it('tracks module label overrides independently and restores configuration defau
     expect($module->refresh()->custom_name)->toBeFalse()->and($module->custom_desc)->toBeTrue()
         ->and($module->code)->toBe('staff')->and($module->desc)->toBeNull()
         ->and(ActivityLog::where('action_key', 'module.update')->exists())->toBeTrue();
+    $service->save($module->id, 'Staff', 'Ignored', true, false);
+    expect($module->refresh()->custom_name)->toBeTrue()->and($module->desc)->toBe('Directory')
+        ->and($module->custom_desc)->toBeFalse();
+    config(['apps.hr.mods.staff.name' => 'Updated staff']);
+    $service->save($module->id, 'Ignored', 'Custom description', false, true);
+    expect($module->refresh()->name)->toBe('Updated staff')->and($module->custom_name)->toBeFalse()
+        ->and($module->desc)->toBe('Custom description')->and($module->custom_desc)->toBeTrue();
 });
 
 it('denies module edits without settings access', function (): void {
@@ -376,3 +386,52 @@ it('resets module filters on a fresh visit and retains the saved application ord
         ->call('moveModule', $second->id, $external->id, true)->assertHasErrors('moduleOrder');
     expect($external->fresh()->display_order)->toBeNull();
 })->with(['tabler', 'vuexy', 'dashcode']);
+
+it('layers menu presentation by app and role without changing the registry or grants', function (): void {
+    (require StarterPaths::path('database/migrations/starter/2026_09_17_000000_add_is_visible_to_starter_app_menus.php'))->up();
+    app()->bind(MenuLayoutInterface::class, MenuLayoutRepository::class);
+    $app = App::create(['name' => 'Finance', 'subdomain' => 'finance']);
+    $other = App::create(['name' => 'Operations', 'subdomain' => 'ops']);
+    $staff = $app->mods()->create(['code' => 'staff', 'name' => 'Staff']);
+    $admin = $app->mods()->create(['code' => 'admin', 'name' => 'Admin']);
+    $this->managerRole->mods()->attach($staff);
+    $this->logRole->mods()->attach($admin);
+    $route = $staff->routes()->create(['name' => 'finance.staff.index', 'uri' => 'staff', 'method' => 'GET']);
+    $menu = $staff->menus()->create(['label' => 'Employees', 'app_route_id' => $route->id]);
+    $admin->menus()->create(['label' => 'Back office']);
+    (require StarterPaths::path('database/migrations/starter/2026_12_15_000000_create_starter_menu_layouts.php'))->up();
+    config(['apps.finance' => [
+        'menu_groups' => ['payroll' => 'Payroll'],
+        'mods' => ['staff' => ['menus' => [['label' => 'Employees', 'group' => 'payroll', 'code' => 'employees']]]],
+    ]]);
+    $service = app(MenuLayoutService::class);
+    $original = $service->editor($app->id, 0);
+    $draft = $original['layout'];
+    $key = $draft['order']['config-payroll'][0];
+    expect($draft['items'])->toHaveCount(2);
+    $draft['items'][$key]['label'] = 'Direktori';
+    $draft['groups']['config-payroll'] = 'Layanan';
+    $service->save($app->id, 0, $original['revision'], $draft);
+    expect(fn () => $service->save($app->id, 0, $original['revision'], null))->toThrow(ValidationException::class);
+    $role = $this->managerRole->id;
+    $state = $service->editor($app->id, $role);
+    expect($state['layout']['items'])->toHaveCount(1)
+        ->and($state['layout']['items'][$key]['label'])->toBe('Direktori')
+        ->and($service->editor($other->id, 0)['changes'])->toBeEmpty()
+        ->and(fn () => $service->editor($app->id, $this->logRole->id))->toThrow(HttpException::class);
+    $mine = $state['layout'];
+    $mine['items'][$key]['visible'] = false;
+    $service->save($app->id, $role, $state['revision'], $mine);
+    $menu->update(['label' => 'Directory']);
+    config(['apps.finance.mods.staff.menus.0.label' => 'Directory']);
+    $after = $service->editor($app->id, $role);
+    expect($after['layout']['items'][$key]['label'])->toBe('Direktori')
+        ->and($after['layout']['items'][$key]['visible'])->toBeFalse()
+        ->and($menu->refresh()->is_visible)->toBeTrue()
+        ->and($this->managerRole->mods()->pluck('starter_app_mods.id')->all())->toBe([$staff->id]);
+    $service->save($app->id, $role, $after['revision'], null);
+    expect($service->editor($app->id, $role)['layout']['items'][$key]['visible'])->toBeTrue();
+    $service->save($app->id, 0, $service->editor($app->id, 0)['revision'], null);
+    expect($service->editor($app->id, $role)['layout']['items'][$key]['label'])->toBe('Directory')
+        ->and(ActivityLog::where('action_key', 'menu.layout')->exists())->toBeTrue();
+});

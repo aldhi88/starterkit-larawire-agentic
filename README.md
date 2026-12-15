@@ -138,6 +138,14 @@ Setelah route, module, atau menu berubah, sinkronkan metadata source code:
 php artisan starter:sync
 ```
 
+### Navigasi per aplikasi dan role
+
+Di **Pengaturan → Modul**, gunakan **Daftar modul** untuk memilih nama dan deskripsi kustom. Matikan salah satu switch untuk mengikuti nilai bawaan kode lagi. **Grup modul** mengatur hak akses, sedangkan **Daftar menu** mengatur navigasi.
+
+Pilih aplikasi dan **Semua role** atau satu role. Tambahkan grup menu, seret menu antargrup, lalu pilih **Simpan menu**. Gunakan ikon mata untuk mengatur visibilitas dan ikon pensil untuk mengubah label, ikon, atau grup. Submenu tetap berada di bawah induknya. **Reset ke bawaan** pada satu role mengembalikan susunan bersama aplikasi. Reset pada **Semua role** mengikuti kode lagi.
+
+Konfigurasi lama tetap berlaku. Untuk menentukan judul grup dari kode, tambahkan `'menu_groups' => ['layanan' => 'Modul Layanan']` di tingkat aplikasi pada `config/apps/<app>.php`, kemudian `'group' => 'layanan'` pada menu tingkat atas. Gunakan `code` unik dan tetap dalam satu modul untuk menu baru. Saat upgrade, jalankan `php artisan starter:sync` di lokal untuk membuat tabel tambahan `starter_menu_layouts`. Periksa `php artisan starter:views-status` jika proyek memiliki salinan Blade navigasi. Gabungkan pembaruan navigasi pada salinan yang dikustomisasi. Gunakan `php artisan starter:deploy` di produksi.
+
 ### Validasi manusia saat login
 
 Fresh install mengaktifkan tantangan lima angka unik pada form login. Angka

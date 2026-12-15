@@ -5,6 +5,23 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-15
+
+### Added
+
+- Settings managers can organize navigation for an application or for an individual role in **Pengaturan → Modul → Daftar menu**. Group headings, ordering, display labels, icons and visibility can be customized independently of route access.
+- Drag groups, menus and sibling submenus, review the draft, and save or discard changes. Resetting a role restores the shared layout. Resetting the shared layout restores code defaults.
+- Module name and description overrides can be switched on or off independently.
+
+### Fixed
+
+- Restored 14 px table text with 20 px line height in DashCode. Aligned selection controls, numeric ranges, filter heights, and mobile return links across all three themes.
+
+### Upgrade
+
+- Update the package and run `php artisan starter:sync` locally. The additive migration creates `starter_menu_layouts` for presentation overrides. Existing menu configuration works without new environment settings. For new definitions, optional `menu_groups`, root `group` and stable menu `code` keys are described in the README.
+- Run `php artisan starter:views-status` and merge changed navigation loops into customized Blade views. Deploy the tested lockfile with `php artisan starter:deploy`. To roll back, restore the v2.0.1 lockfile and matching views and rebuild the assets with that version. The additional table can remain in place.
+
 ## [2.0.1] - 2026-12-13
 
 ### Fixed

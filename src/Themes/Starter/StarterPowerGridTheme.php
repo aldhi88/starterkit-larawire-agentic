@@ -14,6 +14,14 @@ class StarterPowerGridTheme extends Tailwind
         return $header;
     }
 
+    public function filter(): array
+    {
+        $filters = parent::filter();
+        $filters['filter']['number']['base'] .= ' starter-range-filter';
+
+        return $filters;
+    }
+
     public function views(): array
     {
         return array_replace(parent::views(), [

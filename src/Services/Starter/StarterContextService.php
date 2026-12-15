@@ -25,6 +25,7 @@ class StarterContextService
         private readonly ClientInterface $clients,
         private readonly ClientLoginInterface $clientLogins,
         private readonly StarterConfigService $configs,
+        private readonly ?MenuLayoutService $navigation = null,
     ) {}
 
     /**
@@ -83,7 +84,11 @@ class StarterContextService
         $currentApp = $this->resolveCurrentApp($accessibleApps);
         $currentAppKey = $currentApp instanceof App ? $currentApp->subdomain : 'landing';
         $sidebarMods = $this->sidebarMods($login, $currentApp, $modIds);
-        $sidebarPayload = $this->sidebarPayload($sidebarMods);
+        $layout = $currentApp && $login && $sidebarMods->isNotEmpty()
+            ? $this->navigation?->navigation($currentApp, $login->client_role_id, $sidebarMods)
+            : null;
+        $sidebarPayload = $this->sidebarPayload($sidebarMods, $layout);
+        $groups = $this->navigationGroups($sidebarPayload, $layout);
 
         $lockScreenEnabled = $this->configs->boolean('security.lock_screen_enabled');
         $lockScreenTimeoutSeconds = max(
@@ -108,6 +113,8 @@ class StarterContextService
             'currentProfileUrl' => $this->profileUrl(),
             'appOptions' => $this->appOptions($accessibleApps, $currentApp),
             'sidebarMods' => $sidebarPayload,
+            'navigationGroups' => $layout === null ? $sidebarPayload : $groups,
+            'horizontalGroups' => $layout === null ? $sidebarPayload : $this->horizontalGroups($groups),
             'accessibleAppCount' => $accessibleApps->count(),
             'sidebarModCount' => $sidebarPayload->count(),
             'lockScreenEnabled' => $lockScreenEnabled,
@@ -273,15 +280,23 @@ class StarterContextService
      * @param  EloquentCollection<int, AppMod>  $mods
      * @return Collection<int, array{name: string, menus: Collection<int, array<string, mixed>>, menuLabels: string}>
      */
-    private function sidebarPayload(EloquentCollection $mods): Collection
+    private function sidebarPayload(EloquentCollection $mods, ?array $layout = null): Collection
     {
         $menuRoute = request()->route()?->getAction('starter_menu_route');
         $menuContextUrl = rtrim(is_string($menuRoute) && Route::has($menuRoute) ? route($menuRoute) : url()->current(), '/');
 
+        $items = collect($layout['items'] ?? [])->keyBy('id');
+        $positions = [];
+        foreach ($layout['order'] ?? [] as $keys) {
+            foreach ($keys as $index => $key) {
+                $positions[$layout['items'][$key]['id']] = $index;
+            }
+        }
+
         return $mods
-            ->map(function (AppMod $mod) use ($menuContextUrl): array {
+            ->map(function (AppMod $mod) use ($menuContextUrl, $items, $positions): array {
                 $menus = $mod->menus
-                    ->map(fn (AppMenu $menu): ?array => $this->menuPayload($menu, $menuContextUrl))
+                    ->map(fn (AppMenu $menu): ?array => $this->menuPayload($menu, $menuContextUrl, $items, $positions))
                     ->filter(fn (?array $menu): bool => $menu !== null)
                     ->values();
 
@@ -295,18 +310,50 @@ class StarterContextService
             ->values();
     }
 
-    /**
-     * @return array<string, mixed>|null
-     */
-    private function menuPayload(AppMenu $menu, string $menuContextUrl): ?array
+    private function horizontalGroups(Collection $groups): Collection
     {
-        if (! $menu->is_visible) {
+        if ($groups->isEmpty() || ($groups->count() === 1 && $groups->first()['label'] === 'Menu Utama')) {
+            return $groups;
+        }
+
+        return $groups->map(fn (array $group) => ['menus' => [[
+            'label' => $group['label'],
+            'icon' => 'folder',
+            'url' => '#',
+            'active' => false,
+            'hasChildren' => true,
+            'children' => $group['menus'],
+            'expanded' => $group['menus']->contains(fn ($menu) => $menu['active'] || $menu['expanded']),
+        ]]]);
+    }
+
+    private function navigationGroups(Collection $payload, ?array $layout): Collection
+    {
+        $menus = $payload->flatMap(fn ($mod) => $mod['menus'])->keyBy('id');
+        $groups = collect();
+        foreach ($layout['groups'] ?? [] as $key => $label) {
+            $entries = collect($layout['order'][$key] ?? [])
+                ->map(fn ($item) => $menus->get($layout['items'][$item]['id']))->filter()->values();
+            if ($entries->isNotEmpty()) {
+                $groups->push(['label' => $label, 'menus' => $entries]);
+            }
+        }
+
+        return $groups;
+    }
+
+    /** @return array<string, mixed>|null */
+    private function menuPayload(AppMenu $menu, string $menuContextUrl, Collection $items, array $positions): ?array
+    {
+        $item = $items->get($menu->id);
+        if (! ($item['visible'] ?? $menu->is_visible)) {
             return null;
         }
 
         $children = $menu->childrenRecursive;
         $childPayload = $children
-            ->map(fn (AppMenu $child): ?array => $this->menuPayload($child, $menuContextUrl))
+            ->sortBy(fn (AppMenu $child) => $positions[$child->id] ?? 0)
+            ->map(fn (AppMenu $child): ?array => $this->menuPayload($child, $menuContextUrl, $items, $positions))
             ->filter(fn (?array $child): bool => $child !== null)
             ->values();
 
@@ -319,8 +366,9 @@ class StarterContextService
         $isExpanded = $isActive || $childPayload->contains(fn (array $child): bool => $child['active'] || $child['expanded']);
 
         return [
-            'label' => $menu->label,
-            'icon' => $this->normalizeIcon($menu->icon, 'circle'),
+            'id' => $menu->id,
+            'label' => $item['label'] ?? $menu->label,
+            'icon' => $this->normalizeIcon($item['icon'] ?? $menu->icon, 'circle'),
             'url' => $url,
             'children' => $childPayload,
             'hasChildren' => $childPayload->isNotEmpty(),

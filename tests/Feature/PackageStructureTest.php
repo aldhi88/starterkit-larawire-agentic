@@ -1638,7 +1638,7 @@ it('keeps menu visibility code-first and backward compatible', function (): void
         ->toContain("array_key_exists('visible', \$menu)")
         ->toContain("'is_visible' => \$menuConfig['visible'] ?? true")
         ->and($context)
-        ->toContain('if (! $menu->is_visible)')
+        ->toContain("\$item['visible'] ?? \$menu->is_visible")
         ->toContain('if ($menu->app_route_id === null && $childPayload->isEmpty())')
         ->and(is_file(StarterPaths::path(
             'database/migrations/starter/2026_09_17_000000_add_is_visible_to_starter_app_menus.php',
