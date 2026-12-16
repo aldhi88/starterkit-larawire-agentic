@@ -130,12 +130,25 @@ it('has stable defaults and an idempotent additive migration', function (): void
     expect($this->first->fresh()->notification_sound)->toBe('bell');
 });
 
-it('provides a clear three-note default for every new or unset user', function (): void {
-    $default = StarterNotificationSound::catalog()[StarterNotificationSound::DEFAULT];
-    $duration = array_sum(array_column($default['notes'], 1)) + .04 * (count($default['notes']) - 1);
-    expect($default['notes'])->toHaveCount(3)
-        ->and($duration)->toBeGreaterThanOrEqual(1.5)->toBeLessThanOrEqual(2)
-        ->and(StarterNotificationSound::normalize(null))->toBe(StarterNotificationSound::DEFAULT);
+it('ships three distinct sub-second PCM effects under the existing preference keys', function (): void {
+    $sounds = StarterNotificationSound::catalog();
+    expect(array_keys($sounds))->toBe(['chime', 'bell', 'gentle'])
+        ->and(StarterNotificationSound::normalize(null))->toBe('chime');
+
+    $hashes = [];
+    foreach ($sounds as $sound) {
+        expect($sound['url'])->toMatch('~^/assets/starter/audio/[a-z-]+\.wav$~');
+        $wav = file_get_contents(StarterPaths::path('public'.$sound['url']));
+        expect(substr($wav, 0, 4))->toBe('RIFF')
+            ->and(substr($wav, 8, 8))->toBe('WAVEfmt ')
+            ->and(substr($wav, 36, 4))->toBe('data');
+        $format = unpack('vencoding/vchannels/Vrate/VbytesPerSecond', $wav, 20);
+        expect($format['encoding'])->toBe(1)
+            ->and($format['channels'])->toBe(1)
+            ->and((strlen($wav) - 44) / $format['bytesPerSecond'])->toBeBetween(.2, 1);
+        $hashes[] = hash('sha256', $wav);
+    }
+    expect(array_unique($hashes))->toHaveCount(3);
 });
 
 it('lets each user upload, play and replace only their own WAV sound', function (string $theme): void {

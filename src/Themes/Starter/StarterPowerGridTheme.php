@@ -17,6 +17,7 @@ class StarterPowerGridTheme extends Tailwind
     public function filter(): array
     {
         $filters = parent::filter();
+        $filters['filter']['input_text']['base'] .= ' starter-text-filter';
         $filters['filter']['number']['base'] .= ' starter-range-filter';
 
         return $filters;

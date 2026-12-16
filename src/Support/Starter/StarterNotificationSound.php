@@ -6,13 +6,15 @@ final class StarterNotificationSound
 {
     public const DEFAULT = 'chime';
 
-    /** @return array<string, array{label: string, notes: list<array{int, float}>}> */
+    /** @return array<string, array{label: string, url: string}> */
     public static function catalog(): array
     {
+        $base = request()->getBasePath().'/assets/starter/audio/';
+
         return [
-            'chime' => ['label' => 'Ting tung tegas (default)', 'notes' => [[988, .38], [784, .52], [988, .72]]],
-            'bell' => ['label' => 'Bel ganda', 'notes' => [[1175, .28], [1175, .42]]],
-            'gentle' => ['label' => 'Nada naik', 'notes' => [[698, .24], [880, .24], [1175, .52]]],
+            'chime' => ['label' => 'Ting tong (default)', 'url' => $base.'ting-tong.wav'],
+            'bell' => ['label' => 'Pop embun', 'url' => $base.'pop.wav'],
+            'gentle' => ['label' => 'Petik lembut', 'url' => $base.'petik.wav'],
         ];
     }
 

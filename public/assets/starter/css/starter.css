@@ -623,7 +623,12 @@ tr:hover .starter-log-summary,
     justify-content: space-between;
 }
 .starter-role-filter-trigger { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 16rem; }
-#role-module-access { max-height: clamp(20rem, 55vh, 36rem); overflow: auto; }
+/* Keep absolutely positioned choice inputs inside their own scroll area. */
+#role-module-access, .access-choices-scroll {
+    position: relative;
+    max-height: max(22rem, 65dvh);
+    overflow: auto;
+}
 .starter-module-search { flex: 1 1 auto; min-width: 0; }
 .starter-module-search + button { flex: none; }
 .starter-module-grid {
@@ -667,16 +672,43 @@ tr:hover .starter-log-summary,
 .starter-module-grid .starter-module-desc { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: .25rem; }
 .starter-module-grid .form-check-label.small { line-height: 1.25rem; }
 
-.starter-module-table td.starter-module-name > span,
-.starter-module-table td.starter-role-description > span {
+/* Let the data size short columns independently of the text input's intrinsic width. */
+.starter-module-table .pg-table { width: 100%; }
+.starter-module-table .pg-table :is(th, td) { padding-inline: .5rem !important; }
+.starter-module-table [data-pg-inline-filters] .starter-text-filter {
+    contain: inline-size;
+    min-inline-size: 7rem;
+}
+#table_base_starter-roles-table [data-column="code"] .starter-text-filter,
+.starter-module-table [data-pg-inline-filters] [data-column="starter_app_mods.code"] .starter-text-filter {
+    contain: inline-size;
+    min-inline-size: 5.5rem;
+}
+#table_base_starter-roles-table [data-column="code"] .starter-text-filter input,
+.starter-module-table [data-pg-inline-filters] .starter-text-filter input { min-inline-size: 0; }
+.starter-module-table [data-pg-inline-filters] [data-column="starter_apps.name"] > div {
+    inline-size: max-content;
+    min-inline-size: 100%;
+    max-inline-size: 14rem;
+}
+.starter-module-table [data-pg-row-id] td:not(.starter-role-description) > span {
     display: block;
+    inline-size: max-content;
+    max-inline-size: 13rem;
     white-space: normal;
     overflow-wrap: anywhere;
-    inline-size: clamp(10rem, 14vw, 16rem);
 }
+.starter-module-table td.starter-role-description { width: 100%; }
 .starter-module-table td.starter-role-description > span {
-    inline-size: clamp(13rem, 19vw, 26rem);
+    inline-size: auto;
+    min-inline-size: min(21.5rem, 75vw);
 }
+/* Keep the default page in view and the header available on longer pages. */
+.starter-module-table .pg-table-responsive {
+    max-height: max(48rem, 80dvh);
+    scroll-padding-top: 3rem;
+}
+.starter-module-table .pg-table thead { position: sticky; top: 0; z-index: 2; }
 
 /* Access management shares layout dimensions across hosts with different utility frameworks.
    Form controls, checkbox indicators, buttons and typography come from the active theme. */
@@ -736,7 +768,7 @@ tr:hover .starter-log-summary,
     border: 1px solid var(--access-line); border-radius: .4rem; background: transparent;
 }
 .access-filter[aria-pressed="true"] { border-color: var(--starter-access-accent); background: var(--access-tint); }
-.access-choices-scroll { max-height: clamp(16rem, 44vh, 27rem); overflow-y: auto; padding: .2rem; }
+.access-choices-scroll { padding: .2rem; }
 .access-app { display: block; float: none; margin: 0; min-width: 0; padding: 0; border: 0; }
 .access-app:not(:first-child) { margin-top: 1.125rem; }
 .access-app legend { float: none; width: auto; padding: 0; margin: 0 0 .5rem; font-size: .875rem; font-weight: 600; }
@@ -778,14 +810,14 @@ tr:hover .starter-log-summary,
 }
 .access-module-list { min-width: 0; scroll-margin-top: 5rem; padding: clamp(1rem, 2vw, 1.5rem); }
 .access-module-list .access-page-heading :is(h3, p) { margin: 0; }
-.access-module-layout { display: grid; grid-template-columns: minmax(10rem, 20%) minmax(0, 1fr); }
-.access-module-rail { padding: 1rem .75rem; border-inline-end: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
-.access-module-rail [role=tablist] { margin-inline: 0; display: grid; align-content: start; gap: .35rem; }
-.access-module-rail .access-module-tab { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; padding: .65rem .8rem; border-radius: .45rem; }
+/* All three panels use the full workspace, including when the main sidebar is open. */
+.access-module-rail { padding: .75rem 1rem; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.access-module-rail [role=tablist] { margin-inline: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.access-module-rail .access-module-tab { display: flex; align-items: center; justify-content: center; text-align: center; gap: .6rem; min-height: 2.75rem; padding: .65rem .8rem; border-radius: .45rem; }
 .access-module-rail .access-module-tab.active { background: color-mix(in srgb, var(--starter-access-accent) 10%, transparent); font-weight: 600; }
 .access-module-tab > :first-child, .access-role-count > :first-child { width: 1.1rem; height: 1.1rem; flex: none; }
 .access-module-panes { min-width: 0; }
-.access-module-panes > [role=tabpanel] { scroll-margin-top: 6rem; }
+.access-module-panes > [role=tabpanel] { scroll-margin-top: 10rem; }
 .access-card-banner {
     display: flex; align-items: center; overflow-wrap: anywhere; gap: .8rem; padding: .85rem 1rem;
     background: linear-gradient(105deg, color-mix(in srgb, var(--starter-access-accent) 14%, transparent), var(--access-tint));
@@ -798,13 +830,6 @@ tr:hover .starter-log-summary,
 .access-module-chips { list-style: none; padding: 0; margin: .25rem 0 0; display: flex; gap: .35rem; flex-wrap: wrap; }
 .access-module-chips li { max-width: 100%; border-radius: .4rem; padding: .15rem .5rem; background: color-mix(in srgb, currentColor 6%, transparent); font-size: .8rem; overflow-wrap: anywhere; }
 .access-role-count { display: inline-flex; align-items: center; gap: .35rem; margin-inline-end: auto; font-size: .85rem; }
-@media (max-width: 991px) {
-    .access-module-layout { grid-template-columns: minmax(0, 1fr); }
-    .access-module-rail { border-inline-end: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); padding: .75rem 1rem; }
-    .access-module-rail [role=tablist] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .access-module-rail .access-module-tab { justify-content: center; text-align: center; }
-    .access-module-panes > [role=tabpanel] { scroll-margin-top: 10rem; }
-}
 
 .role-access-source { padding: 1rem var(--access-gutter); border-bottom: 1px solid var(--access-line); }
 .role-source-field { min-width: 0; border: 0; margin: 0; padding: 0; }

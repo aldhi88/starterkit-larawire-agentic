@@ -3,6 +3,32 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
+async function checkModuleTable(panel, width) {
+    const table = panel.locator('.pg-table');
+    await table.locator('td.starter-role-description').first().waitFor();
+    const layout = await table.evaluate(async grid => {
+        await document.fonts.ready;
+        const frame = grid.closest('.pg-table-responsive');
+        const code = grid.querySelector('[data-pg-inline-filters] [data-column="starter_app_mods.code"] input');
+        const description = grid.querySelector('td.starter-role-description > span');
+        const tabs = document.querySelector('.access-module-rail');
+        return {
+            code: code.offsetWidth,
+            description: description.offsetWidth,
+            height: frame.clientHeight,
+            content: grid.offsetHeight,
+            frame: frame.clientWidth,
+            panel: tabs.clientWidth,
+            page: document.documentElement.scrollWidth,
+        };
+    });
+    assert.ok(layout.page <= width + 1, 'Only the table may scroll horizontally');
+    assert.ok(layout.frame >= layout.panel - 64, 'Module tabs must leave the full panel width for the grid');
+    assert.ok(layout.height >= Math.min(layout.content, 600) - 2, 'A long page needs room for more than a few rows');
+    assert.ok(layout.description >= Math.min(330, width * .72), 'Long descriptions need readable lines');
+    assert.ok(layout.description > layout.code, 'The code filter must not take the space needed by descriptions');
+}
+
 async function checkLayout(page, width) {
     await page.setViewportSize({ width, height: width < 768 ? 844 : 768 });
     await page.goto(new URL('/settings?section=modules', process.env.STARTER_DEMO_URL).href);
@@ -13,6 +39,7 @@ async function checkLayout(page, width) {
     const listTab = page.getByRole('tab', { name: 'Daftar modul' });
     await page.getByRole('tabpanel', { name: 'Daftar modul' }).waitFor();
     const moduleTable = page.locator('#module-list .starter-module-table');
+    await checkModuleTable(moduleTable, width);
     const tableFrame = await moduleTable.boundingBox();
     const moduleSearch = await moduleTable.getByRole('searchbox', { name: 'Cari modul', exact: true }).boundingBox();
     const searchInset = tableFrame.x + tableFrame.width - moduleSearch.x - moduleSearch.width;
@@ -55,6 +82,9 @@ async function checkLayout(page, width) {
     assert.ok(description.y - nameBox.y - nameBox.height >= 12, 'The next label must clear the previous field');
 
     const choice = page.locator('fieldset .access-option').first();
+    const choices = page.locator('#module-groups .access-choices-scroll');
+    assert.ok(await choices.evaluate(el => el.clientHeight >= Math.min(el.scrollHeight, innerHeight * .6)),
+        'The module picker should use the available height for long lists');
     const hitBox = await choice.boundingBox();
     assert.ok(hitBox.height >= 44, 'The entire option must be a usable click target');
     await choice.click();

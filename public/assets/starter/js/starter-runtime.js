@@ -366,72 +366,38 @@ window.StarterTemplate = Object.assign(window.StarterTemplate || {}, {
             },
         };
     },
+    isLocalSoundUrl(url) {
+        return typeof url === 'string' && url.startsWith('/') && ! url.startsWith('//') && ! /[\\\x00-\x1f]/.test(url);
+    },
     stopNotificationSound() {
-        if (this.notificationAudioElement) {
-            this.notificationAudioElement.pause();
-            this.notificationAudioElement.removeAttribute('src');
-            this.notificationAudioElement.load();
-            this.notificationAudioElement = null;
-        }
-        (this.notificationAudioNodes || []).forEach((node) => {
-            try { node.stop(); } catch (_) { /* An ended source is already silent. */ }
-            node.disconnect();
-        });
-        this.notificationAudioNodes = [];
+        const audio = this.notificationAudioElement;
+        if (! audio) return;
+        this.notificationAudioElement = null;
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
     },
     async playNotificationSound(sound = null) {
         const config = document.querySelector('[data-starter-notification-audio]');
-        if (! config) return false;
+        if (! config || ! window.Audio || window.navigator?.userActivation?.hasBeenActive === false) return false;
+        let audio;
         try {
             const catalog = JSON.parse(config.dataset.sounds || '{}');
-            const selectedKey = sound || config.dataset.sound;
-            if (selectedKey === 'custom') {
-                const url = config.dataset.customUrl;
-                if (! url || ! url.startsWith('/') || url.startsWith('//') || ! window.Audio) return false;
-                this.stopNotificationSound();
-                const audio = new window.Audio(url);
-                this.notificationAudioElement = audio;
-                try { await audio.play(); return true; }
-                catch (_) { this.stopNotificationSound(); return false; }
-            }
-            const selected = catalog[selectedKey] || catalog.chime;
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (! selected || ! AudioContext) return false;
-            if (! this.notificationAudioContext && window.navigator?.userActivation && ! window.navigator.userActivation.hasBeenActive) return false;
-            const context = this.notificationAudioContext?.state !== 'closed' && this.notificationAudioContext
-                ? this.notificationAudioContext : new AudioContext();
-            this.notificationAudioContext = context;
-            if (context.state === 'suspended') {
-                let timer;
-                try {
-                    await Promise.race([context.resume(), new Promise((resolve) => { timer = setTimeout(resolve, 1000); })]);
-                } finally { clearTimeout(timer); }
-            }
-            if (context.state !== 'running') return false;
+            const key = sound || config.dataset.sound;
+            const selected = Object.prototype.hasOwnProperty.call(catalog, key) ? catalog[key] : catalog.chime;
+            const url = key === 'custom' ? config.dataset.customUrl : selected?.url;
+            if (! this.isLocalSoundUrl(url)) return false;
+
             this.stopNotificationSound();
-            let start = context.currentTime;
-            for (const [frequency, duration] of selected.notes) {
-                const node = context.createOscillator();
-                const gain = context.createGain();
-                node.type = 'triangle';
-                node.frequency.setValueAtTime(frequency, start);
-                gain.gain.setValueAtTime(0, start);
-                gain.gain.linearRampToValueAtTime(.55, start + .012);
-                gain.gain.setValueAtTime(.55, start + duration * .68);
-                gain.gain.exponentialRampToValueAtTime(.001, start + duration);
-                node.connect(gain);
-                gain.connect(context.destination);
-                this.notificationAudioNodes.push(node);
-                node.onended = () => {
-                    node.disconnect(); gain.disconnect();
-                    this.notificationAudioNodes = (this.notificationAudioNodes || []).filter((item) => item !== node);
-                };
-                node.start(start);
-                node.stop(start + duration);
-                start += duration + .04;
-            }
-            return true;
-        } catch (_) { return false; }
+            audio = new window.Audio(url);
+            this.notificationAudioElement = audio;
+            await audio.play();
+            return this.notificationAudioElement === audio;
+        } catch (_) {
+            // Cancelling a pending preview can reject its play() after the next one has started.
+            if (audio && this.notificationAudioElement === audio) this.stopNotificationSound();
+            return false;
+        }
     },
     themeAdapter() {
         return window.StarterThemeAdapter || {};
@@ -1377,7 +1343,7 @@ window.StarterTemplate = Object.assign(window.StarterTemplate || {}, {
             if (! target) return;
             try {
                 const catalog = JSON.parse(target.dataset.sounds || '{}');
-                if (event.detail?.sound === 'custom' && event.detail?.customUrl?.startsWith('/') && ! event.detail.customUrl.startsWith('//')) {
+                if (event.detail?.sound === 'custom' && this.isLocalSoundUrl(event.detail.customUrl)) {
                     target.dataset.sound = 'custom';
                     target.dataset.customUrl = event.detail.customUrl;
                 } else if (Object.prototype.hasOwnProperty.call(catalog, event.detail?.sound)) {

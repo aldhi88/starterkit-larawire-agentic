@@ -108,10 +108,11 @@ appropriate contrast. Updates preserve an existing installation's logo.
 
 ### Personal notification audio
 
-**Settings → Notifications** offers three built-in tones: a clear default chime,
-a short bell, and a gentle tone. Each user can also upload a private MP3 or WAV
-up to 5 MB; a new upload replaces their previous file. Preview, choose/reset,
-then save. The account menu has one **Pengaturan** (Settings) entry, with no
+In **Settings → Notifications**, choose **Ting tong** (default, 0.77 s),
+**Pop embun** (0.40 s), or **Petik lembut** (0.48 s). All three effects play
+from local assets. Users can also upload a private MP3 or WAV of up to 5 MB.
+A new upload replaces their previous file. Preview the selection before saving.
+The account menu has one **Pengaturan** (Settings) entry, with no
 separate Notifications shortcut. For ordinary users, it opens personal
 notification settings without granting administrative Settings or Activity Log
 access. Loading a page or saving preferences never plays sound.
@@ -562,6 +563,6 @@ their respective licenses; see
 
 Minimum Livewire version: **4.4.12**, including the authorization fix for GHSA-mhf7-xp6r-6qrc.
 
-The default personal sound is a local two-note **Ting tung jelas** chime lasting
-approximately 2.2 seconds including decay. Users may preview, select another sound,
-save, or restore default. Loading a page or saving a preference never plays audio.
+After updating, run `php artisan starter:sync` to publish the three WAV files
+and the JavaScript player together. Existing preference keys and private
+uploads are preserved.

@@ -108,10 +108,11 @@ Logo instalasi lama tetap dipakai setelah update.
 
 ### Preferensi audio notifikasi
 
-**Pengaturan → Notifikasi** menyediakan tiga pilihan suara bawaan: ting tung
-yang jelas (default), bel singkat, dan nada tenang. Setiap user juga dapat
-mengunggah MP3 atau WAV pribadi hingga 5 MB; unggahan baru menggantikan file
-pribadi sebelumnya. Dengarkan pratinjau, pilih default bila perlu, lalu simpan.
+Di **Pengaturan → Notifikasi**, pilih **Ting tong** (default, 0,77 detik),
+**Pop embun** (0,40 detik), atau **Petik lembut** (0,48 detik). Ketiga efek
+diputar dari aset lokal. Setiap pengguna juga dapat mengunggah MP3 atau WAV
+pribadi hingga 5 MB. Unggahan baru menggantikan file pribadi sebelumnya.
+Klik **Dengarkan** untuk mencoba suara, lalu simpan pilihan Anda.
 Menu akun hanya menyediakan **Pengaturan**, tanpa pintasan Notifikasi terpisah.
 Untuk user biasa, Pengaturan membuka preferensi notifikasi pribadi tanpa
 memberikan hak pengaturan administratif atau Log Aktivitas.
@@ -594,9 +595,9 @@ mengikuti lisensinya masing-masing; lihat
 
 Livewire minimum: **4.4.12** (perbaikan authorization advisory GHSA-mhf7-xp6r-6qrc).
 
-Suara notifikasi default adalah **Ting tung jelas** dua nada, sekitar 2,2 detik
-termasuk peluruhan. Pilihan pengguna tetap tersimpan per akun dan dapat dipulihkan
-ke default. Tidak ada audio otomatis ketika membuka halaman atau menyimpan pilihan.
+Setelah memperbarui paket, jalankan `php artisan starter:sync` agar ketiga
+WAV dan pemutar JavaScript diperbarui bersama. Kunci preferensi lama tetap
+berlaku dan file pribadi tetap berada di penyimpanan privat.
 
 ### Activity Log integration
 

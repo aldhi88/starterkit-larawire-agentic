@@ -5,6 +5,23 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-16
+
+### Changed
+
+- Replaced the three generated notification tones with local sub-second WAV effects. Ting tong, Pop embun and Petik lembut reuse the existing preference keys. Personal uploads remain private.
+- Updated the package development lockfile to Symfony 7.4.27 for seven components flagged by Composer audit. Host applications use their own lockfiles.
+
+### Fixed
+
+- Module tabs now leave the full panel width for module descriptions, group cards and menu rows. Compact code filters, taller scrolling areas and sticky module headings make long lists easier to scan.
+- Kept hidden module checkboxes inside the scrolling picker so the DashCode role form no longer extends beyond its footer on mobile.
+
+### Upgrade
+
+- Run `composer update aldhi88/starterkit-larawire-agentic` and `php artisan starter:sync` locally. Ship the player and WAV assets together. Check the host with `composer audit --locked` and update affected dependencies separately as needed. No database migration or environment change is required.
+- Deploy the tested lockfile with `php artisan starter:deploy`. For rollback, restore the v2.1.0 lockfile and republish its matching runtime assets.
+
 ## [2.1.0] - 2026-12-15
 
 ### Added
