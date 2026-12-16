@@ -5,6 +5,17 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-16
+
+### Changed
+
+- Replaced the built-in notification effects with Kaca Ganda (default), Sinyal and Bambu. Each is a one-second, 48 kHz mono WAV. The existing keys `chime`, `bell` and `gentle` retain their respective slots. Private uploads are unchanged.
+
+### Upgrade
+
+- Run `composer update aldhi88/starterkit-larawire-agentic` and `php artisan starter:sync` locally to publish the renamed WAV files. Deploy the tested lockfile with `php artisan starter:deploy`. No migration or environment change is required.
+- To roll back, restore the v2.1.1 lockfile and its matching assets.
+
 ## [2.1.1] - 2026-12-16
 
 ### Changed

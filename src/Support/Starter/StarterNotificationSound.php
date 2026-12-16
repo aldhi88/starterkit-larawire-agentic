@@ -12,9 +12,9 @@ final class StarterNotificationSound
         $base = request()->getBasePath().'/assets/starter/audio/';
 
         return [
-            'chime' => ['label' => 'Ting tong (default)', 'url' => $base.'ting-tong.wav'],
-            'bell' => ['label' => 'Pop embun', 'url' => $base.'pop.wav'],
-            'gentle' => ['label' => 'Petik lembut', 'url' => $base.'petik.wav'],
+            'chime' => ['label' => 'Kaca Ganda (default)', 'url' => $base.'kaca-ganda.wav'],
+            'bell' => ['label' => 'Sinyal', 'url' => $base.'sinyal.wav'],
+            'gentle' => ['label' => 'Bambu', 'url' => $base.'bambu.wav'],
         ];
     }
 

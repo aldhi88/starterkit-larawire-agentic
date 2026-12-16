@@ -130,14 +130,15 @@ it('has stable defaults and an idempotent additive migration', function (): void
     expect($this->first->fresh()->notification_sound)->toBe('bell');
 });
 
-it('ships three distinct sub-second PCM effects under the existing preference keys', function (): void {
+it('ships three distinct one-second PCM effects under the existing preference keys', function (): void {
     $sounds = StarterNotificationSound::catalog();
     expect(array_keys($sounds))->toBe(['chime', 'bell', 'gentle'])
         ->and(StarterNotificationSound::normalize(null))->toBe('chime');
 
     $hashes = [];
-    foreach ($sounds as $sound) {
-        expect($sound['url'])->toMatch('~^/assets/starter/audio/[a-z-]+\.wav$~');
+    foreach (['chime' => 'kaca-ganda', 'bell' => 'sinyal', 'gentle' => 'bambu'] as $key => $file) {
+        $sound = $sounds[$key];
+        expect($sound['url'])->toBe('/assets/starter/audio/'.$file.'.wav');
         $wav = file_get_contents(StarterPaths::path('public'.$sound['url']));
         expect(substr($wav, 0, 4))->toBe('RIFF')
             ->and(substr($wav, 8, 8))->toBe('WAVEfmt ')
@@ -145,7 +146,8 @@ it('ships three distinct sub-second PCM effects under the existing preference ke
         $format = unpack('vencoding/vchannels/Vrate/VbytesPerSecond', $wav, 20);
         expect($format['encoding'])->toBe(1)
             ->and($format['channels'])->toBe(1)
-            ->and((strlen($wav) - 44) / $format['bytesPerSecond'])->toBeBetween(.2, 1);
+            ->and($format['rate'])->toBe(48000)
+            ->and(strlen($wav) - 44)->toBe($format['bytesPerSecond']);
         $hashes[] = hash('sha256', $wav);
     }
     expect(array_unique($hashes))->toHaveCount(3);

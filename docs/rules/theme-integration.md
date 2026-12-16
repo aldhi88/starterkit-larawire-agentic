@@ -598,9 +598,9 @@ once in the authenticated shell; native theme form/button styling stays intact.
   feedback surfaces, both layouts, desktop/mobile, native unbranded fallback,
   alert dismissal, toast dismissal, focus, and no root overflow. A static token
   assertion does not replace direct browser inspection.
-- The shared notification catalog uses three local sub-second WAV effects.
-  Keep the persisted keys `chime` (Ting tong, default), `bell` (Pop embun),
-  and `gentle` (Petik lembut) stable across all themes. A user
+- The shared notification catalog uses three local one-second WAV effects.
+  Keep the persisted keys `chime` (Kaca Ganda, default), `bell` (Sinyal),
+  and `gentle` (Bambu) stable across all themes. A user
   may select another catalog entry, upload one personal MP3/WAV, preview, save
   or restore default. Playback
   remains host-triggered and subject to browser audio permissions. Do not play

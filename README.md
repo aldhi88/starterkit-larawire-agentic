@@ -108,9 +108,9 @@ Logo instalasi lama tetap dipakai setelah update.
 
 ### Preferensi audio notifikasi
 
-Di **Pengaturan → Notifikasi**, pilih **Ting tong** (default, 0,77 detik),
-**Pop embun** (0,40 detik), atau **Petik lembut** (0,48 detik). Ketiga efek
-diputar dari aset lokal. Setiap pengguna juga dapat mengunggah MP3 atau WAV
+Di **Pengaturan → Notifikasi**, pilih **Kaca Ganda** (default), **Sinyal**,
+atau **Bambu**. Ketiganya berdurasi satu detik dan diputar dari aset lokal.
+Setiap pengguna juga dapat mengunggah MP3 atau WAV
 pribadi hingga 5 MB. Unggahan baru menggantikan file pribadi sebelumnya.
 Klik **Dengarkan** untuk mencoba suara, lalu simpan pilihan Anda.
 Menu akun hanya menyediakan **Pengaturan**, tanpa pintasan Notifikasi terpisah.

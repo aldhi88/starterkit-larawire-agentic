@@ -108,9 +108,9 @@ appropriate contrast. Updates preserve an existing installation's logo.
 
 ### Personal notification audio
 
-In **Settings → Notifications**, choose **Ting tong** (default, 0.77 s),
-**Pop embun** (0.40 s), or **Petik lembut** (0.48 s). All three effects play
-from local assets. Users can also upload a private MP3 or WAV of up to 5 MB.
+In **Settings → Notifications**, choose **Kaca Ganda** (default), **Sinyal**,
+or **Bambu**. Each effect lasts one second and plays from a local asset.
+Users can also upload a private MP3 or WAV of up to 5 MB.
 A new upload replaces their previous file. Preview the selection before saving.
 The account menu has one **Pengaturan** (Settings) entry, with no
 separate Notifications shortcut. For ordinary users, it opens personal

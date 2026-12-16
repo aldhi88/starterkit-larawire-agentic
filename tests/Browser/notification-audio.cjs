@@ -7,9 +7,9 @@ const path = require('node:path');
 (async () => {
     const listeners = {}, players = [];
     const sounds = {
-        chime: { url: '/assets/starter/audio/ting-tong.wav' },
-        bell: { url: '/assets/starter/audio/pop.wav' },
-        gentle: { url: '/assets/starter/audio/petik.wav' },
+        chime: { url: '/assets/starter/audio/kaca-ganda.wav' },
+        bell: { url: '/assets/starter/audio/sinyal.wav' },
+        gentle: { url: '/assets/starter/audio/bambu.wav' },
     };
     const config = { dataset: { sound: 'bell', customUrl: '', sounds: JSON.stringify(sounds) } };
     const document = { addEventListener: (name, callback) => { (listeners[name] ||= []).push(callback); }, querySelector: () => config };

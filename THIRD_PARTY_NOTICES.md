@@ -4,23 +4,6 @@ Starterkit Larawire Agentic depends on open-source Composer packages whose
 licenses are installed with those packages under `vendor/` and declared by
 their package metadata.
 
-## Notification sound effects
-
-The three WAV effects in `public/assets/starter/audio/` are adapted from
-[Interface Sounds 1.0 by Kenney](https://opengameart.org/content/interface-sounds),
-released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
-The source archive `kenney_interfaceSounds.zip` has SHA-256
-`f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232`.
-
-| Packaged effect | Original file |
-| --- | --- |
-| ting-tong.wav | glass_001.ogg (double tap) |
-| pop.wav | drop_004.ogg |
-| petik.wav | pluck_002.ogg |
-
-The edits adjust playback speed, attack, filtering, ambience and levels.
-The files are encoded as 24 kHz mono PCM.
-
 ## CMS editing libraries
 
 The optional CMS editor uses [Quill 2.0.3](https://github.com/slab/quill/tree/v2.0.3),
