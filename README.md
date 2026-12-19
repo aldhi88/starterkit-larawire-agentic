@@ -297,6 +297,11 @@ mengarahkan agent AI ke aturan arsitektur, keamanan, testing, UI, theme, dan
 development fitur di dalam Composer package. Fitur aplikasi tetap dibuat pada
 project Laravel; `vendor/aldhi88/starterkit-larawire-agentic` bersifat read-only.
 
+Secara bawaan, agen memanggil file CSS dan JavaScript lokal satu per satu
+melalui Blade. Library khusus halaman hanya dimuat saat diperlukan. Agen
+hanya memakai Vite, Laravel Mix, atau alat bundling lain jika pengguna atau
+klien memintanya secara eksplisit. Aset PowerGrid sudah siap pakai.
+
 ## B. Instalasi
 
 ### Upgrade dari 1.x ke 2.x

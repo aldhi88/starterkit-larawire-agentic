@@ -52,6 +52,14 @@ it('maps generated host assets without carrying their payloads in Composer', fun
     }
 });
 
+it('makes manual asset loading the default for existing and newly installed hosts', function (): void {
+    foreach (['AGENTS.md', 'installer/templates/agents-connector.md', 'docs/rules/ui-ux.md'] as $path) {
+        expect(file_get_contents(StarterPaths::path($path)))
+            ->toContain('Load local CSS and JavaScript manually by default')
+            ->toContain('Only use Vite, Laravel Mix, or another asset bundler when the user or client explicitly requests it');
+    }
+});
+
 it('keeps one theme-named custom stylesheet and script for every theme', function (): void {
     foreach (['tabler', 'dashcode', 'vuexy'] as $theme) {
         $views = collect(File::allFiles(StarterPaths::path('resources/themes/'.$theme.'/views')))
@@ -66,6 +74,7 @@ it('keeps one theme-named custom stylesheet and script for every theme', functio
 
         expect($views)->toContain("assets/{$theme}/css/{$theme}.css")
             ->toContain("assets/{$theme}/js/{$theme}.js")
+            ->not->toMatch('/@vite\b|\bmix\s*\(/i')
             ->not->toContain("assets/{$theme}/css/starter-theme.css")
             ->not->toContain("assets/{$theme}/css/custom.css")
             ->not->toContain("assets/{$theme}/js/starter-theme.js")

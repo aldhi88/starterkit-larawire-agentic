@@ -15,7 +15,7 @@ This standard applies automatically to the starter and derived projects. Target 
 - `render()` is read-only/idempotent and loads only current-view data. Public Livewire properties are untrusted/minimal and never retain large collections/models/credentials/sensitive payloads. Layout composers do not make heavy unused partial queries.
 - Small presentation interactions stay in Alpine/JavaScript. Stable reference data is loaded once, request-memoized, or safely cached with explicit TTL/invalidation.
 - Use the configured database cache only for safe derived data. Namespace/scope keys correctly, including authorization user/role scope when relevant; define TTL/invalidation and never let cache alter authorization or indefinitely hide important data. Config cache/optimize is production only.
-- Global theme/Livewire/Alpine/runtime assets remain local and load once. Page assets stay beside their owner view and use `@assets`/`@script` (or provided non-Livewire stacks); local third-party vendor files are page-scoped. No unused bundle/build pipeline/CDN; use deferred noncritical scripts and approved/pinned exception SDKs only.
+- Follow [manual asset loading](ui-ux.md#assets). Load shared files once and limit feature libraries to pages that use them. Prefer ready-to-use minified vendor files. When optimizing, compare transferred bytes and script execution time on first and repeat visits. Fewer requests alone do not establish a speed improvement.
 
 ## Audited bulk operations and verification
 

@@ -290,6 +290,11 @@ points AI coding agents to the architecture, security, testing, UI, theme, and
 feature-development rules inside this Composer package. Application features
 remain in the Laravel project; `vendor/aldhi88/starterkit-larawire-agentic` is read-only.
 
+By default, agents load local CSS and JavaScript files individually through
+Blade. Page-specific libraries load only where needed. Agents use Vite,
+Laravel Mix, or another bundler only when the user or client explicitly
+requests it. The package ships ready-to-use PowerGrid assets.
+
 ## B. Installation
 
 ### Upgrade from 1.x to 2.x

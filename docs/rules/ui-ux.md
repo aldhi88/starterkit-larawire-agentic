@@ -201,11 +201,13 @@ separate interaction and may follow the active theme.
 
 ## Assets
 
+- Load local CSS and JavaScript manually by default. Reference each replaceable file with `asset()` in a Blade `<link rel="stylesheet">` in the head or a `<script src="…">` near the end of the body or deferred in the head. Preserve dependency order and the active layout's cache versioning.
+- Only use Vite, Laravel Mix, or another asset bundler when the user or client explicitly requests it for that scope. Otherwise keep new features independent of `@vite`, `mix()`, npm scripts and a development server. Leave existing build files and working integrations intact. Use the prebuilt PowerGrid assets shipped by the package.
 - Core theme/runtime/Livewire/Alpine assets remain local in `public/assets`, loaded once by the layout. No CDN for basic UI or common libraries.
 - Keep page CSS/JS at `resources/views/apps/<subdomain>/<module>/assets/<page>.(css|js).blade.php`; include it only from its owner view. Use `@assets` for Livewire dependencies and `@script` for Livewire initialization; non-Livewire pages use the provided stacks.
 - Third-party assets remain local and page-scoped in `public/assets/apps/<subdomain>/vendor/`. Use `defer` for non-critical scripts, avoid duplicate bundles, and use version tracking when a changed asset must reload.
 - Do not use `data-navigate-once` on page assets/scripts; it is reserved for global singleton runtime. Use `data-navigate-track` for a versioned asset that must force a reload. Keep jQuery exceptional, local, page-scoped, ordered as jQuery → library → initialization, deferred without `async`, and isolate its DOM with `wire:ignore` only when it owns that DOM.
-- A non-hostable third-party SDK requires approved feature rationale, a pinned version, `defer`, and a non-user-controlled URL. Production must not require a Node/Vite server unless built source is actually used.
+- A non-hostable third-party SDK requires approved feature rationale, a pinned version, `defer`, and a non-user-controlled URL. Production must never depend on a frontend development server.
 
 ## Browser verification
 
