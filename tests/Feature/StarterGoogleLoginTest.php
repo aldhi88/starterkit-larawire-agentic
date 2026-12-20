@@ -3,6 +3,7 @@
 use Aldhi88\StarterKit\Contracts\Starter\ClientInterface;
 use Aldhi88\StarterKit\Contracts\Starter\ClientLoginInterface;
 use Aldhi88\StarterKit\Http\Controllers\Starter\Auth\GoogleLoginController;
+use Aldhi88\StarterKit\Livewire\Starter\Profile\EditMyProfile;
 use Aldhi88\StarterKit\Models\Starter\Client;
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
 use Aldhi88\StarterKit\Models\Starter\ClientRole;
@@ -12,10 +13,14 @@ use Aldhi88\StarterKit\Services\Starter\AuthLoginService;
 use Aldhi88\StarterKit\Services\Starter\LoginOtpMailService;
 use Aldhi88\StarterKit\Services\Starter\NavigationAuthorizedRedirectService;
 use Aldhi88\StarterKit\Services\Starter\StarterConfigService;
+use Aldhi88\StarterKit\Services\Starter\StarterContextService;
+use Aldhi88\StarterKit\Support\Starter\GoogleLogin;
 use Aldhi88\StarterKit\Support\Starter\StarterPaths;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
+use Livewire\Livewire;
 
 beforeEach(function () {
     config(['app.key' => 'base64:'.base64_encode(str_repeat('g', 32)), 'app.domain' => 'localhost',
@@ -72,6 +77,10 @@ it('links after local authentication and subsequently logs in without marking th
     Auth::logout();
     $this->get(googleCallbackUrl($this))->assertRedirect('/dashboard')->assertSessionMissing('auth.password_confirmed_at');
     $this->assertAuthenticatedAs($this->login);
+    expect(GoogleLogin::usesGoogleSecurity($this->login->fresh()))->toBeTrue();
+    Auth::logout();
+    $this->post('/password-test')->assertRedirect('/dashboard')->assertSessionMissing(GoogleLogin::SESSION_VERIFIED_LOGIN_ID);
+    expect(GoogleLogin::usesGoogleSecurity($this->login->fresh()))->toBeFalse();
 });
 
 it('rejects disabled callbacks and invalid or consumed state before contacting Google', function () {
@@ -98,6 +107,70 @@ it('requires the enrolled authenticator after a linked Google login', function (
     config(['starter.auth.login_two_factor_enabled' => true]);
     (require StarterPaths::path('database/migrations/starter/2026_09_23_000000_add_two_factor_authentication_to_starter_client_logins.php'))->up();
     $this->login->forceFill(['google_subject_hash' => hash('sha256', 'subject'), 'two_factor_secret' => 'placeholder', 'two_factor_confirmed_at' => now()])->save();
-    $this->get(googleCallbackUrl($this))->assertRedirect()->assertSessionHas('starter.login_two_factor.login_id', $this->login->id);
+    $this->get(googleCallbackUrl($this))->assertRedirect()->assertSessionHas('starter.login_two_factor.login_id', $this->login->id)
+        ->assertSessionMissing(GoogleLogin::SESSION_VERIFIED_LOGIN_ID);
     $this->assertGuest();
+});
+
+function googleProfileFor(string $theme): void
+{
+    config(['starter.theme' => $theme, 'starter.auth.login_two_factor_enabled' => true]);
+    View::addLocation(StarterPaths::path("resources/themes/{$theme}/views"));
+    View::addNamespace('starter-shared', StarterPaths::path('resources/views'));
+    $context = Mockery::mock(StarterContextService::class);
+    $context->allows('avatarUrl')->andReturn('/avatar.png');
+    app()->instance(StarterContextService::class, $context);
+}
+
+it('separates Google security from local password changes across themes', function (string $theme) {
+    googleProfileFor($theme);
+    fakeGoogleIdentity();
+    $this->login->forceFill(['google_subject_hash' => hash('sha256', 'subject')])->save();
+    $this->get(googleCallbackUrl($this))->assertRedirect('/dashboard');
+    $original = $this->login->password;
+
+    Livewire::test(EditMyProfile::class)
+        ->assertSee('Kelola keamanan Google')
+        ->assertSee('https://myaccount.google.com/security')
+        ->assertDontSeeHtml('id="profile-current-password"')
+        ->assertDontSeeHtml('id="profile-new-password"')
+        ->assertDontSeeHtml('id="profile-password-confirmation"')
+        ->assertDontSee('Ubah Password')
+        ->assertSeeHtml('data-starter-region="two-factor-security"')
+        ->call('generatePassword')
+        ->assertSet('passwordForm.password', '')
+        ->set('passwordForm.current_password', 'local-password')
+        ->set('passwordForm.password', 'Example987')
+        ->set('passwordForm.password_confirmation', 'Example987')
+        ->call('changePassword')
+        ->assertSet('passwordForm.current_password', '')
+        ->assertSet('passwordForm.password', '')
+        ->assertSet('passwordForm.password_confirmation', '');
+    expect($this->login->fresh()->password)->toBe($original);
+
+    Auth::logout();
+    $this->post('/password-test')->assertRedirect('/dashboard');
+    Livewire::test(EditMyProfile::class)->assertDontSee('Kelola keamanan Google')
+        ->assertSeeHtml('id="profile-current-password"')->assertSee('Ubah Password');
+})->with(['tabler', 'dashcode', 'vuexy']);
+
+it('does not request an unavailable local password for Google-only profiles', function () {
+    googleProfileFor('tabler');
+    $this->login->forceFill(['google_subject_hash' => hash('sha256', 'subject'), 'password' => null])->save();
+    $this->actingAs($this->login);
+    Livewire::test(EditMyProfile::class)->assertSee('Kelola keamanan Google')
+        ->assertDontSeeHtml('type="password"')->assertDontSee('Ubah Password');
+});
+
+it('scopes the Google session to its linked login and preserves mandatory password rotation', function () {
+    googleProfileFor('tabler');
+    $this->login->forceFill(['google_subject_hash' => hash('sha256', 'subject')])->save();
+    session()->put(GoogleLogin::SESSION_VERIFIED_LOGIN_ID, $this->login->id + 1);
+    expect(GoogleLogin::usesGoogleSecurity($this->login))->toBeFalse();
+    session()->put(GoogleLogin::SESSION_VERIFIED_LOGIN_ID, $this->login->id);
+    $this->login->update(['must_change_password' => true]);
+    $this->actingAs($this->login);
+    Livewire::test(EditMyProfile::class)->assertSet('activeTab', 'security')
+        ->assertSee('Password sementara harus diganti')->assertSee('Ubah Password')
+        ->assertDontSee('Kelola keamanan Google');
 });

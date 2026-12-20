@@ -584,8 +584,10 @@ class AuthLoginService
             }
 
             if ($viaGoogle) {
+                request()->session()->put(GoogleLogin::SESSION_VERIFIED_LOGIN_ID, $login->getKey());
                 request()->session()->forget('auth.password_confirmed_at');
             } else {
+                request()->session()->forget(GoogleLogin::SESSION_VERIFIED_LOGIN_ID);
                 request()->session()->passwordConfirmed();
             }
         }

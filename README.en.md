@@ -195,6 +195,8 @@ Create a **Web application** OAuth client in Google Auth Platform. Configure its
 
 On first use, choose the Google account and sign in with the local password for the same email. Configured OTP and authenticator checks still apply. Subsequent sign-ins use the linked Google subject. Switching the flag off disables both endpoints and the button.
 
+After Google sign-in, **Edit Profil Saya → Keamanan** links to Google Account security. To change an application password, sign in with that password. Mandatory temporary password changes still take precedence. For published Blade overrides, review `profile/edit-my-profile.blade.php` with `php artisan starter:views-status` and merge the view changes.
+
 ```dotenv
 STARTER_LOGIN_GOOGLE_ENABLED=false
 GOOGLE_CLIENT_ID=

@@ -152,6 +152,17 @@ class ProfileService
         return $updated;
     }
 
+    public function recordGooglePasswordChangeDenied(ClientLogin $login): void
+    {
+        $this->auditLogs->recordSecurityEvent(
+            'auth.password_change_failed',
+            'Perubahan password aplikasi ditolak',
+            target: $login,
+            actor: $login,
+            metadata: ['reason' => 'google_sign_in'],
+        );
+    }
+
     public function changePassword(ClientLogin $login, string $currentPassword, string $password): ClientLogin
     {
         if (! $login->password || ! Hash::check($currentPassword, $login->password)) {

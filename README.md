@@ -198,6 +198,8 @@ Buat OAuth client bertipe **Web application** di Google Auth Platform. Atur audi
 
 Saat pertama kali, pilih akun Google lalu masuk dengan password LaraWire untuk email yang sama. OTP dan Authenticator yang aktif tetap diperlukan. Login berikutnya mengenali ID Google yang telah ditautkan. Nilai `false` menonaktifkan tombol dan kedua endpoint.
 
+Setelah login dengan Google, **Edit Profil Saya → Keamanan** menampilkan tautan ke pengaturan keamanan Google. Untuk mengganti password aplikasi, masuk dengan password aplikasi. Kewajiban mengganti password sementara tetap berlaku. Jika proyek memakai salinan Blade sendiri, tinjau `profile/edit-my-profile.blade.php` melalui `php artisan starter:views-status` dan gabungkan perubahan tampilan.
+
 ```dotenv
 STARTER_LOGIN_GOOGLE_ENABLED=false
 GOOGLE_CLIENT_ID=

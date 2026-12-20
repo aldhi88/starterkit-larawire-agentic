@@ -182,6 +182,19 @@
                     </footer>
                 </form>
 
+                @if ($usesGoogleSecurity)
+                <div
+                    id="security"
+                    class="card tab-pane"
+                    x-bind:class="{ 'show active': activeTab === 'security' }"
+                    x-show="activeTab === 'security'"
+                    x-cloak
+                    role="tabpanel"
+                    wire:key="google-security"
+                >
+                    @include('starter-shared::components.google-profile-security')
+                </div>
+                @else
                 <form
                     id="security"
                     class="card tab-pane"
@@ -300,6 +313,7 @@
                         </button>
                     </footer>
                 </form>
+                @endif
             </div>
         </div>
     </div>

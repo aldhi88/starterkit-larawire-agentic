@@ -10,6 +10,7 @@ use Aldhi88\StarterKit\Services\Starter\NavigationAuthorizedRedirectService;
 use Aldhi88\StarterKit\Services\Starter\ProfileService;
 use Aldhi88\StarterKit\Services\Starter\StarterContextService;
 use Aldhi88\StarterKit\Services\Starter\TwoFactorAuthenticationService;
+use Aldhi88\StarterKit\Support\Starter\GoogleLogin;
 use Aldhi88\StarterKit\Support\Starter\StarterTheme;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
@@ -200,6 +201,12 @@ class EditMyProfile extends Component
     {
         $this->activeTab = 'security';
         $login = $this->login();
+        if ($this->rejectGooglePasswordAction($login)) {
+            $this->profiles->recordGooglePasswordChangeDenied($login);
+
+            return null;
+        }
+
         $passwordChangeWasRequired = $login->must_change_password;
 
         try {
@@ -260,6 +267,10 @@ class EditMyProfile extends Component
     public function generatePassword(): void
     {
         $this->activeTab = 'security';
+        if ($this->rejectGooglePasswordAction($this->login())) {
+            return;
+        }
+
         $password = StarterPasswordRules::generate();
         $this->passwordForm['password'] = $password;
         $this->passwordForm['password_confirmation'] = $password;
@@ -422,6 +433,7 @@ class EditMyProfile extends Component
 
         return view(StarterTheme::viewName('starter.profile.edit-my-profile'), [
             'login' => $login,
+            'usesGoogleSecurity' => GoogleLogin::usesGoogleSecurity($login),
             'loginAvatarUrl' => $this->context->avatarUrl($login),
             'profilePhotoPreviewUrl' => $this->profilePhotoPreviewUrl($login),
         ])->title('Edit Profil Saya');
@@ -430,6 +442,18 @@ class EditMyProfile extends Component
     private function login(): ClientLogin
     {
         return $this->authenticatedLogins->current();
+    }
+
+    private function rejectGooglePasswordAction(ClientLogin $login): bool
+    {
+        if (! GoogleLogin::usesGoogleSecurity($login)) {
+            return false;
+        }
+
+        $this->reset('passwordForm');
+        $this->dispatch('starter-toast', type: 'warning', message: 'Kelola password Google di Akun Google Anda.');
+
+        return true;
     }
 
     private function firstValidationMessage(ValidationException $exception): string

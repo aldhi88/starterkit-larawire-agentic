@@ -5,6 +5,21 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-20
+
+### Fixed
+
+- Profile security in DashCode, Tabler and Vuexy now directs Google sessions and linked accounts without a local password to Google Account security. Local sign-in retains the password form. Mandatory password changes, OTP and authenticator checks are preserved.
+
+### Changed
+
+- Host AI guidance defaults to loading local assets individually through Blade. Bundlers require an explicit request. Updated the repository's locked Guzzle and PSR-7 dependencies.
+
+### Upgrade
+
+- Run `composer update aldhi88/starterkit-larawire-agentic`, `php artisan starter:sync` and `php artisan starter:views-status` locally. Merge the new security panel into any published `profile/edit-my-profile.blade.php`. Sign in again with Google to refresh existing sessions.
+- Deploy the tested lockfile and views with `php artisan starter:deploy`. No database or environment changes are required. To roll back, restore the v2.1.2 lockfile and matching views.
+
 ## [2.1.2] - 2026-12-16
 
 ### Changed

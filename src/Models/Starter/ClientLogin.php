@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $username_self_changed_at
  * @property string $email
  * @property Carbon|null $email_verified_at
+ * @property string|null $google_subject_hash
  * @property string|null $password
  * @property string|null $two_factor_secret
  * @property list<string>|null $two_factor_recovery_codes
