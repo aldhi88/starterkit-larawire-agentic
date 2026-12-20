@@ -1,5 +1,22 @@
 # Livewire UI/UX and Theme
 
+## Input controls
+
+Prevent input mistakes before submission. For every field in a form, dialog, inline editor or filter, identify its meaning, allowed values, valid variants and likely mistakes. Check the business rules, server validation, integrations and existing records. Choose the least restrictive control that prevents those mistakes. Preserve valid historical values when editing.
+
+| Data | Control and behavior |
+| --- | --- |
+| Year or month | Offer a year selector and named month options. Derive valid years from the business period or available data. Keep the saved year selectable. Use a searchable or navigable picker for long spans. Avoid arbitrary year limits and free typing. |
+| Date, time or period | Use the bundled local Flatpickr, including on phones (`disableMobile: true`). Never rely on native browser date, time, month or datetime pickers. Use a range picker for periods, indicate incomplete ranges and prevent end before start. Follow project locale and timezone, display Indonesian dates as `DD/MM/YYYY` and time as `HH:mm`, and submit canonical values. |
+| Fixed options, relationships, boolean | Use radio buttons for a few comparable options, a select for longer sets, searchable selection for large catalogs, and checkboxes or multi-select for multiple values. Use a switch for an immediate binary setting. Distinguish unset from false. Filter related options by authorization and parent choice. Clear dependent values only when invalidated and explain why. |
+| Phone, NIK/KTP, BPJS, account and other identifiers | Store as strings. Choose `tel` for phones or text with an appropriate `inputmode`. Preserve leading zeros, country prefixes, letters and meaningful separators. Use a mask for a verified fixed format, an adaptive mask for known alternatives, or examples and gentle guidance for open formats. |
+| Quantities, amounts and percentages | Use a suitable numeric keyboard and localized formatting. Show the unit. Enforce bounds and precision only where the domain defines them. Keep the numeric value separate from its display. |
+| Free text, credentials, files and colors | Match the task with text or multiline input, password controls with visibility toggle, a file picker with accepted formats and preview where useful, or a color picker with an editable code. |
+
+- Never infer an identifier's exact length or prefix from a sample or a numeric-looking value. Accept supported domestic and international phone formats. Do not force one mask across different identity or membership schemes. If the format is uncertain, allow correction and avoid silent truncation, padding, rounding or removal of meaningful characters.
+- Keep typing, paste, autofill, deletion, caret movement and keyboard navigation usable. Use visible labels and short examples. Give specific inline feedback after a complete entry or blur, preserve other fields, and avoid premature errors while typing. Offer safe defaults only when they are unambiguous.
+- Reuse local controls across themes. Initialize widgets once per instance and synchronize Livewire edits, resets, validation failures and navigation. Validate canonical values, relationships, uniqueness, dates and authorization on the server even when the browser constrains selection.
+
 ## Form validation
 
 - Form submission uses Livewire/server validation and inline theme errors. Set `novalidate` on forms; browser constraint-validation popups must never block submission. Keep accessible required-field semantics and server validation rules.
@@ -166,6 +183,8 @@ separate interaction and may follow the active theme.
 
 ## PowerGrid table standard
 
+- Use `Aldhi88\StarterKit\Support\Starter\StarterTable::footer()` for a default of **20 rows per page**. Keep both selectors synchronized and preserve a deliberate user selection. Use `StarterTable::PAGE_SIZES` for custom validation and `StarterTable::PER_PAGE` for resets.
+- Use the shared table frame sized for 20 standard rows plus the header, filters and scrollbar. Keep its height stable on full pages and let short or empty results collapse to their content. Longer pages or wrapped cells scroll within the frame on either axis as needed. Keep the heading visible, both pagination bars outside the frame, and row actions accessible. Do not add viewport-dependent or page-specific height caps.
 - Every Livewire table uses `power-components/livewire-powergrid` and the active-theme adapter. Data sources, search, filters, sorting, pagination, selection, and bulk/by-filter mutations are server-side.
 - The active vendor table is the visual source of truth. Every theme documents its selected vendor table, toolbar, filter, action, and pagination patterns in `runtime-map.md`. Matching columns and behavior never justify matching visual markup.
 - Every PowerGrid uses one shared above-table structural contract across all supported themes; only the native wrappers, classes, tokens, and cosmetic treatment differ. Use the verified starter activity-log toolbar as the structural baseline for search-only grids and the verified user/role toolbar as the baseline when bulk actions or nonredundant high-value filters are present. A feature may omit irrelevant regions, but it must not reorder or independently redesign the remaining regions.

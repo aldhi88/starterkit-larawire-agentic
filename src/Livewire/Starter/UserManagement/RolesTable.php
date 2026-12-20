@@ -7,6 +7,7 @@ use Aldhi88\StarterKit\Models\Starter\ClientLogin;
 use Aldhi88\StarterKit\Models\Starter\ClientRole;
 use Aldhi88\StarterKit\Services\Starter\AuthenticatedLoginService;
 use Aldhi88\StarterKit\Services\Starter\UserManagementRoleService;
+use Aldhi88\StarterKit\Support\Starter\StarterTable;
 use Aldhi88\StarterKit\Support\Starter\StarterTheme;
 use Aldhi88\StarterKit\View\Components\Starter\RoleSelectFilter;
 use Illuminate\Database\Eloquent\Builder;
@@ -51,7 +52,7 @@ class RolesTable extends PowerGridComponent
 
         return [
             'header' => PowerGrid::header()->includeViewOnTop('starter.user-management.powergrid.roles-toolbar'),
-            'footer' => PowerGrid::footer()->showPerPage(10, [10, 25, 50, 100])->showRecordCount(),
+            'footer' => StarterTable::footer(),
         ];
     }
 

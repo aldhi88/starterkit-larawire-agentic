@@ -5,6 +5,18 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.1.4] - 2026-12-20
+
+### Changed
+
+- AI guidance now prioritizes input error prevention, including year selection, local Flatpickr calendars, and masks that preserve valid identifier formats and leading zeros.
+- Users, roles, modules, activity logs and CMS tables start at 20 rows per page. Full pages share a fixed frame for 20 standard rows. Short results collapse naturally. Larger pages and long values scroll inside the frame.
+
+### Upgrade
+
+- Run `composer update aldhi88/starterkit-larawire-agentic` and `php artisan starter:sync` locally. Review any custom table sizing and explicit page sizes. Deploy the tested lockfile with `php artisan starter:deploy`. No new migration or environment changes are required.
+- To roll back, restore the v2.1.3 lockfile and matching assets.
+
 ## [2.1.3] - 2026-12-20
 
 ### Fixed

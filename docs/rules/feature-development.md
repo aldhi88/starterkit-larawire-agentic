@@ -79,6 +79,7 @@ Landing: Transaction List.
 
 ## Implementation rules
 
+- Apply [input controls](ui-ux.md#input-controls) before choosing components. In a specification, describe the accepted variations, control, display and stored values, and correction behavior for fields prone to mistakes. In direct work, apply the same checks without a separate document. Use the shared 20-row PowerGrid defaults for tables.
 - Trace route/menu/module → Livewire/controller → service → interface/repository → model/migration → config/tests, inspect schema meaning, and define scope/acceptance/authorization/data effects/audit/performance/rollback before implementation.
 - Select owning App/module and a separate module for genuinely different audience/flow/UI. Create App model/migration separately; migrations live in `database/migrations/apps/<app-key>/` and follow production-safe expand/backfill/contract rules.
 - Follow `architecture.md`: action boundary validates/authorizes, repositories own persistence/query, services own logic/transactions/orchestration, and audit is designed before UI.

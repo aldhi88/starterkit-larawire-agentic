@@ -7,6 +7,7 @@ use Aldhi88\StarterKit\Models\Starter\ActivityLog;
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
 use Aldhi88\StarterKit\Services\Starter\AuthenticatedLoginService;
 use Aldhi88\StarterKit\Support\Starter\ActivityLogFilters;
+use Aldhi88\StarterKit\Support\Starter\StarterTable;
 use Aldhi88\StarterKit\Support\Starter\StarterTheme;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -45,7 +46,7 @@ class ActivityLogIndex extends Component
 
     public string $actionFilter = '';
 
-    public int $perPage = 25;
+    public int $perPage = StarterTable::PER_PAGE;
 
     public bool $detailModalOpen = false;
 
@@ -71,8 +72,8 @@ class ActivityLogIndex extends Component
 
     public function updated(string $property): void
     {
-        if ($property === 'perPage' && ! in_array($this->perPage, [25, 50, 100], true)) {
-            $this->perPage = 25;
+        if ($property === 'perPage' && ! in_array($this->perPage, StarterTable::PAGE_SIZES, true)) {
+            $this->perPage = StarterTable::PER_PAGE;
         }
 
         if (in_array($property, $this->filterProperties(), true)) {
@@ -93,7 +94,7 @@ class ActivityLogIndex extends Component
             'ipFilter',
             'actionFilter',
         ]);
-        $this->perPage = 25;
+        $this->perPage = StarterTable::PER_PAGE;
         $this->setDefaultDates();
         $this->resetPage('logsPage');
     }

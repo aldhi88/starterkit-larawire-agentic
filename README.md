@@ -304,6 +304,14 @@ melalui Blade. Library khusus halaman hanya dimuat saat diperlukan. Agen
 hanya memakai Vite, Laravel Mix, atau alat bundling lain jika pengguna atau
 klien memintanya secara eksplisit. Aset PowerGrid sudah siap pakai.
 
+Agen memilih komponen untuk mencegah kesalahan saat mengisi data. Tahun
+dipilih dari daftar, tanggal memakai Flatpickr lokal, dan pola input nomor
+menyesuaikan format yang sah. Lihat [aturan input](docs/rules/ui-ux.md#input-controls).
+
+Tabel PowerGrid bawaan menampilkan 20 baris per halaman. Tabel buatan
+proyek dapat menggunakan `Aldhi88\StarterKit\Support\Starter\StarterTable::footer()`
+sebagai nilai `footer` di `setUp()` agar pilihan jumlah barisnya sama.
+
 ## B. Instalasi
 
 ### Upgrade dari 1.x ke 2.x

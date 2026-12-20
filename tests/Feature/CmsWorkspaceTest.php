@@ -449,6 +449,16 @@ it('bounds visible and bulk text search equally and discards unknown column filt
         ->assertSet('pendingFilters.search', str_repeat('A', 100))->assertSet('pendingFilters.name', str_repeat('A', 100));
 });
 
+it('accepts the shared default page size and recovers the last valid CMS selection', function (): void {
+    cmsWorkspaceTheme('tabler');
+    Livewire::test(ContentTable::class, ['resource' => 'cards'])
+        ->assertSet('setUp.footer.perPage', 20)
+        ->set('setUp.footer.perPage', 25)->assertHasNoErrors()
+        ->set('setUp.footer.perPage', 0)->assertHasErrors('tableFilters')
+        ->assertSet('setUp.footer.perPage', 25)
+        ->set('setUp.footer.perPage', 20)->assertHasNoErrors();
+});
+
 it('rejects malformed table enum number date sort and unbounded page size before querying', function (string $property, mixed $value): void {
     cmsWorkspaceTheme('tabler');
     Livewire::test(ContentTable::class, ['resource' => 'cards'])->set($property, $value)->assertHasErrors(['tableFilters']);

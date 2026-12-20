@@ -8,6 +8,7 @@ use Aldhi88\StarterKit\Models\Starter\ActivityLog;
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
 use Aldhi88\StarterKit\Services\Starter\AuthenticatedLoginService;
 use Aldhi88\StarterKit\Support\Starter\ActivityLogPresentation;
+use Aldhi88\StarterKit\Support\Starter\StarterTable;
 use Aldhi88\StarterKit\Support\Starter\StarterTheme;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -61,7 +62,7 @@ class ActivityLogsTable extends PowerGridComponent
 
         return [
             'header' => PowerGrid::header()->includeViewOnTop('starter.logs.powergrid.activity-logs-toolbar'),
-            'footer' => PowerGrid::footer()->showPerPage(25, [25, 50, 100])->showRecordCount(),
+            'footer' => StarterTable::footer(),
         ];
     }
 

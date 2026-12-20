@@ -11,6 +11,7 @@ use Aldhi88\StarterKit\Support\Cms\CmsCardPresets;
 use Aldhi88\StarterKit\Support\Cms\CmsCategoryTree;
 use Aldhi88\StarterKit\Support\Cms\CmsResource;
 use Aldhi88\StarterKit\Support\Cms\CmsTime;
+use Aldhi88\StarterKit\Support\Starter\StarterTable;
 use Aldhi88\StarterKit\Support\Starter\StarterTheme;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -143,7 +144,7 @@ class ContentTable extends PowerGridComponent
 
         return [
             'header' => PowerGrid::header()->includeViewOnTop('starter.cms.powergrid.toolbar'),
-            'footer' => PowerGrid::footer()->showPerPage(10, [10, 25, 50, 100])->showRecordCount(),
+            'footer' => StarterTable::footer(),
         ];
     }
 
@@ -630,7 +631,7 @@ class ContentTable extends PowerGridComponent
             $this->sortField = $safe['sortField'] ?? ($this->resource === 'posts' ? 'cms_contents.published_at' : $this->cmsResource()->table().'.id');
             $this->sortDirection = $safe['sortDirection'] ?? 'desc';
             $this->archiveStatus = $safe['archiveStatus'] ?? 'active';
-            data_set($this->setUp, 'footer.perPage', $safe['perPage'] ?? 10);
+            data_set($this->setUp, 'footer.perPage', $safe['perPage'] ?? StarterTable::PER_PAGE);
             $this->multiSort = false;
             $this->sortArray = [];
             $this->invalidTableState('Filter atau pengurutan tidak valid. Pilihan sebelumnya dipertahankan; periksa tanggal dan batas angka.');
@@ -710,8 +711,8 @@ class ContentTable extends PowerGridComponent
         }
         $values['archive'] = $this->archiveStatus;
         $rules['archive'] = ['required', Rule::in(['active', 'archived', 'all'])];
-        $values['per_page'] = data_get($this->setUp, 'footer.perPage', 10);
-        $rules['per_page'] = ['required', 'integer', Rule::in([10, 25, 50, 100])];
+        $values['per_page'] = data_get($this->setUp, 'footer.perPage', StarterTable::PER_PAGE);
+        $rules['per_page'] = ['required', 'integer', Rule::in(StarterTable::PAGE_SIZES)];
         $values['sort_field'] = $this->sortField;
         $rules['sort_field'] = ['required', Rule::in(array_filter([
             'id', $resource->table().'.id', 'name', 'status_label', 'updated_label',
@@ -735,7 +736,7 @@ class ContentTable extends PowerGridComponent
         $this->lastValidTableState = [
             'filters' => $clean, 'search' => $this->search, 'sortField' => $this->sortField,
             'sortDirection' => $this->sortDirection, 'archiveStatus' => $this->archiveStatus,
-            'perPage' => data_get($this->setUp, 'footer.perPage', 10),
+            'perPage' => data_get($this->setUp, 'footer.perPage', StarterTable::PER_PAGE),
         ];
         if (! $this->normalizationFailed) {
             $this->resetErrorBag('tableFilters');

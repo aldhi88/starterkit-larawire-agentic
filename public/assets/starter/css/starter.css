@@ -703,12 +703,28 @@ tr:hover .starter-log-summary,
     inline-size: auto;
     min-inline-size: min(21.5rem, 75vw);
 }
-/* Keep the default page in view and the header available on longer pages. */
-.starter-module-table .pg-table-responsive {
-    max-height: max(48rem, 80dvh);
+/* Reserve space for 20 standard rows, the heading, filters and scrollbar.
+   Short results collapse naturally. Wrapped rows can grow without clipping. */
+.pg-container .pg-table-responsive {
+    --starter-grid-height: calc(20 * 3.5rem + 10rem);
+    max-height: var(--starter-grid-height);
+    overflow: auto;
     scroll-padding-top: 3rem;
+    scrollbar-gutter: stable;
+    scrollbar-color: #68829b #e5edf5;
 }
-.starter-module-table .pg-table thead { position: sticky; top: 0; z-index: 2; }
+.pg-container .pg-table-responsive:has(tr:nth-child(20 of [data-pg-row-id])) {
+    height: var(--starter-grid-height);
+}
+.pg-container .pg-table-responsive::-webkit-scrollbar { width: 12px; height: 12px; }
+.pg-container .pg-table-responsive::-webkit-scrollbar-track { background: #e5edf5; }
+.pg-container .pg-table-responsive::-webkit-scrollbar-thumb {
+    background: #68829b;
+    border: 2px solid #e5edf5;
+    border-radius: 6px;
+}
+.pg-container .pg-table thead { position: sticky; top: 0; z-index: 2; }
+.pg-container .pg-table tr[data-pg-row-id] { height: 3.5rem; }
 
 /* Access management shares layout dimensions across hosts with different utility frameworks.
    Form controls, checkbox indicators, buttons and typography come from the active theme. */

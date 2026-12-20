@@ -10,6 +10,7 @@ use Aldhi88\StarterKit\Models\Starter\AppMod;
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
 use Aldhi88\StarterKit\Models\Starter\ClientRole;
 use Aldhi88\StarterKit\Rules\Starter\StarterPasswordRules;
+use Aldhi88\StarterKit\Support\Starter\StarterTable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -38,7 +39,7 @@ class UserManagementUserService
         ClientLogin $login,
         string $search,
         string $status,
-        int $perPage = 10,
+        int $perPage = StarterTable::PER_PAGE,
         string $pageName = 'usersPage',
     ): LengthAwarePaginator {
         return $this->clientLogins->paginateForViewer(

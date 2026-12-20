@@ -6,6 +6,7 @@ use Aldhi88\StarterKit\Contracts\Starter\AppInterface;
 use Aldhi88\StarterKit\Livewire\Concerns\UsesStarterTable;
 use Aldhi88\StarterKit\Models\Starter\AppMod;
 use Aldhi88\StarterKit\Services\Starter\ModuleSettingsService;
+use Aldhi88\StarterKit\Support\Starter\StarterTable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\View as ViewFactory;
@@ -48,7 +49,7 @@ class ModulesTable extends PowerGridComponent
 
         return [
             'header' => PowerGrid::header()->includeViewOnTop('starter-shared::components.module-toolbar'),
-            'footer' => PowerGrid::footer()->showPerPage(10, [10, 25, 50, 100])->showRecordCount(),
+            'footer' => StarterTable::footer(),
         ];
     }
 

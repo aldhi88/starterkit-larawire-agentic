@@ -13,6 +13,8 @@ Every code change adds or updates relevant tests, primarily Pest feature tests. 
 
 ## Verification commands and coverage
 
+- For changed inputs, test valid variants, boundaries, invalid submissions that bypass the widget, and editing existing values. For masks include leading zeros, paste, backspace, caret edits and supported alternative prefixes. Verify keyboard and touch use, accessible feedback, resets and Livewire navigation. Check year selection and Flatpickr on desktop and mobile, including date order, timezone and display-to-storage round trips.
+- For tables, verify 20 rows per page on first load, both page-size selectors, page changes, shorter and empty results, and larger page sizes. Measure the shared frame with 20 ordinary rows. Check long values, both scroll directions, sticky headings, access to row actions and no document overflow on desktop and mobile.
 ```bash
 # Composer package repository
 composer validate --strict

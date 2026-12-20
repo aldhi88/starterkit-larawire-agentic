@@ -16,6 +16,10 @@ async function checkModuleTable(panel, width) {
             code: code.offsetWidth,
             description: description.offsetWidth,
             height: frame.clientHeight,
+            cap: parseFloat(getComputedStyle(frame).maxHeight),
+            rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+            rows: grid.querySelectorAll('tr[data-pg-row-id]').length,
+            pageSizes: [...grid.closest('.pg-container').querySelectorAll('select[wire\\:model\\.live="setUp.footer.perPage"]')].map(select => select.value),
             content: grid.offsetHeight,
             frame: frame.clientWidth,
             panel: tabs.clientWidth,
@@ -24,7 +28,10 @@ async function checkModuleTable(panel, width) {
     });
     assert.ok(layout.page <= width + 1, 'Only the table may scroll horizontally');
     assert.ok(layout.frame >= layout.panel - 64, 'Module tabs must leave the full panel width for the grid');
-    assert.ok(layout.height >= Math.min(layout.content, 600) - 2, 'A long page needs room for more than a few rows');
+    assert.deepEqual(layout.pageSizes, ['20', '20'], 'Both page-size selectors must start at 20');
+    assert.ok(layout.cap >= layout.rem * 80, 'Reserve space for 20 standard rows with controls');
+    assert.ok(layout.height >= Math.min(layout.content, layout.cap) - 18, 'The frame must fit its content up to the shared limit');
+    if (layout.rows === 20) assert.ok(layout.height >= layout.cap - 18, 'A full page uses the shared height');
     assert.ok(layout.description >= Math.min(330, width * .72), 'Long descriptions need readable lines');
     assert.ok(layout.description > layout.code, 'The code filter must not take the space needed by descriptions');
 }

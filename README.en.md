@@ -297,6 +297,14 @@ Blade. Page-specific libraries load only where needed. Agents use Vite,
 Laravel Mix, or another bundler only when the user or client explicitly
 requests it. The package ships ready-to-use PowerGrid assets.
 
+Agents select controls that prevent input errors. Years use a selector,
+dates use the bundled Flatpickr, and identifier masks accommodate valid
+formats. See [input controls](docs/rules/ui-ux.md#input-controls).
+
+Built-in PowerGrid tables start at 20 rows per page. Project tables can
+use `Aldhi88\StarterKit\Support\Starter\StarterTable::footer()` for the
+`footer` entry in `setUp()` to share the same page sizes.
+
 ## B. Installation
 
 ### Upgrade from 1.x to 2.x
