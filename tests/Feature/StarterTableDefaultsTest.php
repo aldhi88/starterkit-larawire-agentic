@@ -7,6 +7,7 @@ use Aldhi88\StarterKit\Livewire\Starter\Settings\ModulesTable;
 use Aldhi88\StarterKit\Livewire\Starter\UserManagement\RolesTable;
 use Aldhi88\StarterKit\Livewire\Starter\UserManagement\UsersTable;
 use Aldhi88\StarterKit\Support\Starter\StarterPaths;
+use Aldhi88\StarterKit\Support\Starter\StarterTable;
 use PowerComponents\LivewirePowerGrid\Providers\PowerGridServiceProvider;
 
 it('starts every starter grid at twenty rows and retains the other bounded page sizes', function (string $table) {
@@ -17,6 +18,19 @@ it('starts every starter grid at twenty rows and retains the other bounded page 
         ->and($footer->perPageValues)->toBe([10, 20, 25, 50, 100])
         ->and($footer->recordCount)->toBe('full');
 })->with([UsersTable::class, RolesTable::class, ModulesTable::class, ActivityLogsTable::class, ContentTable::class]);
+
+it('separates the Indonesian range display from the PowerGrid wire format', function (bool $withTime) {
+    expect(StarterTable::dateRange($withTime))->toMatchArray([
+        'mode' => 'range',
+        'locale' => 'starter-id',
+        'enableTime' => $withTime,
+        'disableMobile' => true,
+        'time_24hr' => true,
+        'altInput' => true,
+        'dateFormat' => $withTime ? 'Y-m-d H:i' : 'Y-m-d',
+        'altFormat' => $withTime ? 'd/m/Y H:i' : 'd/m/Y',
+    ]);
+})->with([true, false]);
 
 it('keeps the log index aligned with the grid on invalid size and reset', function () {
     $index = new ActivityLogIndex;

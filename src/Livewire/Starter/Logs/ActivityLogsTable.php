@@ -83,7 +83,7 @@ class ActivityLogsTable extends PowerGridComponent
                 'summary' => ActivityLogPresentation::summary($log),
             ])->render()))
             ->add('created_at')
-            ->add('created_at_label', fn (ActivityLog $log): string => $log->created_at->format('d M Y H:i:s'));
+            ->add('created_at_label', fn (ActivityLog $log): string => $log->created_at->format('d/m/Y H:i:s'));
     }
 
     public function columns(): array
@@ -111,7 +111,7 @@ class ActivityLogsTable extends PowerGridComponent
         $options = $this->activityLogs->filterOptionsForViewer($this->login());
 
         return [
-            Filter::datetimepicker('created_at_label', 'created_at')->params(['mode' => 'range']),
+            Filter::datetimepicker('created_at_label', 'created_at')->params(StarterTable::dateRange(withTime: true)),
             Filter::select('category_label', 'category')->dataSource(collect(ActivityLogPresentation::CATEGORIES)->map(fn (string $label, string $value): array => compact('value', 'label'))->values())->optionValue('value')->optionLabel('label'),
             Filter::inputText('action_label')->operators(['contains']),
             Filter::select('actor_name')->dataSource(

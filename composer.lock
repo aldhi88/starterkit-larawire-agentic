@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "350c49b8812203abc4389e2184ca5ccd",
+    "content-hash": "4832fafe3df8ea6b585c80e563acea54",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -3046,16 +3046,16 @@
         },
         {
             "name": "league/commonmark",
-            "version": "2.10.12",
+            "version": "2.11.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/commonmark.git",
-                "reference": "a5f8f142e6c17e01da2a1df5b4da00488cc77f47"
+                "reference": "e1721303431039810a04f0adab57fa1f84524bd7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/a5f8f142e6c17e01da2a1df5b4da00488cc77f47",
-                "reference": "a5f8f142e6c17e01da2a1df5b4da00488cc77f47",
+                "url": "https://api.github.com/repos/thephpleague/commonmark/zipball/e1721303431039810a04f0adab57fa1f84524bd7",
+                "reference": "e1721303431039810a04f0adab57fa1f84524bd7",
                 "shasum": ""
             },
             "require": {
@@ -3092,7 +3092,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "2.11-dev"
+                    "dev-main": "2.12-dev"
                 }
             },
             "autoload": {
@@ -3143,14 +3143,10 @@
                 {
                     "url": "https://github.com/colinodell",
                     "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/league/commonmark",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T23:24:15+00:00",
-            "published-time": "2026-12-10T23:24:35+00:00"
+            "time": "2026-12-23T22:35:43+00:00",
+            "published-time": "2026-12-23T22:37:23+00:00"
         },
         {
             "name": "league/config",
@@ -4522,16 +4518,16 @@
         },
         {
             "name": "power-components/livewire-powergrid",
-            "version": "v7.3.0",
+            "version": "v7.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Power-Components/livewire-powergrid.git",
-                "reference": "fd4822dd815e4924f28ddeab249d428f508e0daf"
+                "reference": "bc4bb31e0d94feb9ba2bfcf5eb7dc1d5ab4926e4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Power-Components/livewire-powergrid/zipball/fd4822dd815e4924f28ddeab249d428f508e0daf",
-                "reference": "fd4822dd815e4924f28ddeab249d428f508e0daf",
+                "url": "https://api.github.com/repos/Power-Components/livewire-powergrid/zipball/bc4bb31e0d94feb9ba2bfcf5eb7dc1d5ab4926e4",
+                "reference": "bc4bb31e0d94feb9ba2bfcf5eb7dc1d5ab4926e4",
                 "shasum": ""
             },
             "require": {
@@ -4540,7 +4536,7 @@
                 "livewire/livewire": "^4.0",
                 "php": "^8.3",
                 "power-components/partials": "^0.2.1",
-                "power-components/turbine": "^0.16.0"
+                "power-components/turbine": "^0.17.4"
             },
             "conflict": {
                 "illuminate/support": "<12.0",
@@ -4595,7 +4591,7 @@
             "homepage": "https://github.com/power-components/livewire-powergrid",
             "support": {
                 "issues": "https://github.com/Power-Components/livewire-powergrid/issues",
-                "source": "https://github.com/Power-Components/livewire-powergrid/tree/v7.3.0"
+                "source": "https://github.com/Power-Components/livewire-powergrid/tree/v7.5.1"
             },
             "funding": [
                 {
@@ -4603,8 +4599,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-11T13:54:18+00:00",
-            "published-time": "2026-12-11T13:55:23+00:00"
+            "time": "2026-12-23T19:52:48+00:00",
+            "published-time": "2026-12-23T19:53:07+00:00"
         },
         {
             "name": "power-components/partials",
@@ -4669,16 +4665,16 @@
         },
         {
             "name": "power-components/turbine",
-            "version": "v0.16.0",
+            "version": "v0.17.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Power-Components/turbine.git",
-                "reference": "f3673a8eccdefdc7ca40228d55b2d0517dfc78ae"
+                "reference": "0bfc80016e09e440b4ea197daa37f1e526959ea0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Power-Components/turbine/zipball/f3673a8eccdefdc7ca40228d55b2d0517dfc78ae",
-                "reference": "f3673a8eccdefdc7ca40228d55b2d0517dfc78ae",
+                "url": "https://api.github.com/repos/Power-Components/turbine/zipball/0bfc80016e09e440b4ea197daa37f1e526959ea0",
+                "reference": "0bfc80016e09e440b4ea197daa37f1e526959ea0",
                 "shasum": ""
             },
             "require": {
@@ -4741,7 +4737,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Power-Components/turbine/issues",
-                "source": "https://github.com/Power-Components/turbine/tree/v0.16.0"
+                "source": "https://github.com/Power-Components/turbine/tree/v0.17.4"
             },
             "funding": [
                 {
@@ -4749,8 +4745,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-10T23:47:10+00:00",
-            "published-time": "2026-12-10T23:47:21+00:00"
+            "time": "2026-12-23T18:30:09+00:00",
+            "published-time": "2026-12-23T18:41:49+00:00"
         },
         {
             "name": "psr/clock",

@@ -69,6 +69,10 @@ class SecuritySettings extends Component
 
         $securitySettings->update($login, $validated);
 
+        $this->dispatch('starter-auto-lock-updated',
+            enabled: (bool) $validated['lock_screen_enabled'],
+            timeoutSeconds: (int) $validated['lock_screen_timeout_minutes'] * 60,
+        );
         $this->dispatch('starter-toast', type: 'success', message: 'Konfigurasi keamanan berhasil disimpan.');
     }
 

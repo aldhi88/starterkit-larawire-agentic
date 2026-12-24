@@ -80,7 +80,7 @@ class UsersTable extends PowerGridComponent
                 default => ucfirst($login->status),
             })
             ->add('last_login_at')
-            ->add('last_login_label', fn (ClientLogin $login): string => $login->last_login_at?->format('d M Y H:i') ?? 'Belum pernah')
+            ->add('last_login_label', fn (ClientLogin $login): string => $login->last_login_at?->format('d/m/Y H:i') ?? 'Belum pernah')
             ->add('deleted_at');
     }
 
@@ -106,7 +106,7 @@ class UsersTable extends PowerGridComponent
             Filter::inputText('email', 'starter_client_logins.email')->operators(['contains']),
             RoleSelectFilter::make('role_name', 'list_role.name'),
             RoleSelectFilter::make('status_label', 'starter_client_logins.status'),
-            Filter::datetimepicker('last_login_label', 'starter_client_logins.last_login_at')->params(['mode' => 'range']),
+            Filter::datetimepicker('last_login_label', 'starter_client_logins.last_login_at')->params(StarterTable::dateRange(withTime: true)),
         ];
     }
 

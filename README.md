@@ -312,13 +312,23 @@ Tabel PowerGrid bawaan menampilkan 20 baris per halaman. Tabel buatan
 proyek dapat menggunakan `Aldhi88\StarterKit\Support\Starter\StarterTable::footer()`
 sebagai nilai `footer` di `setUp()` agar pilihan jumlah barisnya sama.
 
+Untuk filter tanggal PowerGrid gunakan `->params(StarterTable::dateRange(withTime: false))`.
+Gunakan `true` untuk waktu hingga menit. Kalender memakai bahasa Indonesia
+dan jam 24 jam. Muat Flatpickr lokal sebelum `powergrid.js` seperti di layout bawaan.
+Kunci Layar di menu akun tetap tersedia saat penguncian otomatis dimatikan.
+
+Saat memperbarui ke 2.1.5 dari versi lama, sertakan dependensi tabel dengan
+`composer update aldhi88/starterkit-larawire-agentic power-components/livewire-powergrid league/commonmark -w`.
+Jalankan `php artisan starter:sync` dan `php artisan starter:views-status`.
+Gabungkan perubahan menu akun dan pengaturan keamanan jika ada salinan Blade lokal.
+
 ## B. Instalasi
 
 ### Upgrade dari 1.x ke 2.x
 
 DashCode, Tabler, dan Vuexy tetap tersedia dengan sidebar atau menu atas. Versi 2 memakai PowerGrid 7 dan memuat Tailwind khusus untuk tabel. Dashboard Bootstrap milik proyek tetap dapat digunakan.
 
-1. Di salinan lokal proyek, jalankan `composer require "aldhi88/starterkit-larawire-agentic:^2.0" --with-all-dependencies`. Jika proyek memasang PowerGrid secara langsung dengan batas versi 6, sesuaikan batas tersebut ke `^7.3` dalam perubahan yang sama.
+1. Di salinan lokal proyek, jalankan `composer require "aldhi88/starterkit-larawire-agentic:^2.0" --with-all-dependencies`. Jika proyek memasang PowerGrid secara langsung dengan batas versi 6, sesuaikan batas tersebut ke `^7.5.1` dalam perubahan yang sama.
 2. Tinjau tabel Livewire, tema PowerGrid kustom, dan salinan Blade yang dipublikasikan. Migrasikan API filter, format data, hook komponen, dan template PowerGrid 6 yang dikustom sesuai [panduan PowerGrid 7](https://livewire-powergrid.com/release-notes-and-upgrade/upgrade-guide.html). Untuk layout aplikasi yang dioverride, bandingkan pemuatan CSS dan JavaScript tabel dengan layout paket memakai `php artisan starter:views-status`.
 3. Jalankan `php artisan starter:sync` di lokal. Ini memasang aset dan migrasi grup modul serta urutan modul. Uji pencarian, filter, aksi baris, dan paginasi sebelum commit lockfile. Di production gunakan lockfile yang telah diuji dan `php artisan starter:deploy`.
 

@@ -34,7 +34,7 @@
         "laravel-lang/common": "^20.3.1",
         "laravel/framework": ">=13.30 <14.0",
         "livewire/livewire": "^4.4.12",
-        "power-components/livewire-powergrid": "^7.3",
+        "power-components/livewire-powergrid": "^7.5.1",
         "symfony/html-sanitizer": "^7.4.12 || ^8.0"
     },
     "require-dev": {

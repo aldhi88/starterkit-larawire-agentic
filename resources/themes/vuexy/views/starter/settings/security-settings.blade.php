@@ -19,7 +19,7 @@
                     <input class="form-check-input" type="checkbox" wire:model.defer="securityForm.lock_screen_enabled">
                     <span class="form-check-label">
                         <span class="d-block fw-semibold">Aktifkan Lock Screen Otomatis</span>
-                        <span class="d-block small text-secondary">Aplikasi dikunci tanpa mengakhiri sesi login.</span>
+                        <span class="d-block small text-secondary">Kunci Layar di menu akun tetap tersedia saat opsi ini dimatikan.</span>
                     </span>
                 </label>
             </div>
@@ -34,7 +34,7 @@
                         min="1"
                         max="1440"
                         wire:model.defer="securityForm.lock_screen_timeout_minutes"
-                        @disabled(! $securityForm['lock_screen_enabled'])
+                        x-bind:disabled="!$wire.securityForm.lock_screen_enabled"
                     >
                     <span class="input-group-text">menit</span>
                     @error('securityForm.lock_screen_timeout_minutes')

@@ -176,6 +176,7 @@ async function checkPublicationPicker(browser, timezoneId, storage = 'masked') {
         }, storage);
         await page.addStyleTag({ path: asset('vendor/flatpickr/flatpickr.min.css') });
         await page.addScriptTag({ path: asset('vendor/flatpickr/flatpickr.min.js') });
+        await page.addScriptTag({ path: asset('js/powergrid.js') });
         await page.addScriptTag({ path: asset('js/cms-workspace.js') });
         const input = page.locator('[data-cms-publish-input]');
         assert.equal(await input.inputValue(), '25/10/2026 19:00');

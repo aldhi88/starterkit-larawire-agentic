@@ -305,13 +305,23 @@ Built-in PowerGrid tables start at 20 rows per page. Project tables can
 use `Aldhi88\StarterKit\Support\Starter\StarterTable::footer()` for the
 `footer` entry in `setUp()` to share the same page sizes.
 
+Use `->params(StarterTable::dateRange(withTime: false))` for PowerGrid day ranges.
+Use `true` for minute precision. Calendars use Indonesian labels and 24-hour time.
+Load local Flatpickr before `powergrid.js` as in the bundled layouts.
+The manual screen lock stays available in the account menu when idle locking is off.
+
+For upgrades to 2.1.5, include table dependencies with
+`composer update aldhi88/starterkit-larawire-agentic power-components/livewire-powergrid league/commonmark -w`.
+Run `php artisan starter:sync` and `php artisan starter:views-status`.
+Merge the account menu and security settings changes into any published Blade overrides.
+
 ## B. Installation
 
 ### Upgrade from 1.x to 2.x
 
 DashCode, Tabler and Vuexy retain their sidebar and top navigation layouts. Version 2 uses PowerGrid 7 and ships Tailwind styles for tables. Existing Bootstrap dashboard shells remain supported.
 
-1. In a local copy of the application, run `composer require "aldhi88/starterkit-larawire-agentic:^2.0" --with-all-dependencies`. If the application directly requires PowerGrid 6, change that constraint to `^7.3` in the same update.
+1. In a local copy of the application, run `composer require "aldhi88/starterkit-larawire-agentic:^2.0" --with-all-dependencies`. If the application directly requires PowerGrid 6, change that constraint to `^7.5.1` in the same update.
 2. Review custom Livewire tables, PowerGrid themes and published Blade overrides. Migrate custom filters, field output, component hooks and published PowerGrid 6 templates using the [PowerGrid 7 upgrade guide](https://livewire-powergrid.com/release-notes-and-upgrade/upgrade-guide.html). For overridden dashboard layouts, check `php artisan starter:views-status` and compare their table stylesheet and script includes with the package layout.
 3. Run `php artisan starter:sync` locally to publish assets and apply the module group and ordering migrations. Test search, filters, row actions and pagination before committing the lockfile. In production, install from the tested lockfile and run `php artisan starter:deploy`.
 

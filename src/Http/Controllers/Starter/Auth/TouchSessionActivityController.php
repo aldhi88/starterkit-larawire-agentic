@@ -20,15 +20,14 @@ class TouchSessionActivityController extends Controller
 
     public function __invoke(Request $request): JsonResponse|Response
     {
+        if ((bool) $request->session()->get('starter.locked', false)) {
+            return $this->lockedResponse($request);
+        }
+
         if (! $this->configs->boolean('security.lock_screen_enabled')) {
-            $request->session()->forget(['starter.locked', 'starter.lock.intended']);
             $request->session()->put('starter.last_activity_at', now()->timestamp);
 
             return response()->noContent();
-        }
-
-        if ((bool) $request->session()->get('starter.locked', false)) {
-            return $this->lockedResponse($request);
         }
 
         $timeoutSeconds = max(60, min(86400, $this->configs->integer('security.lock_screen_timeout_minutes') * 60));

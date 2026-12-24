@@ -13,11 +13,11 @@ use Aldhi88\StarterKit\Models\Cms\MenuCategory;
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
 use Aldhi88\StarterKit\Support\Cms\CmsCategoryTree;
 use Aldhi88\StarterKit\Support\Cms\CmsResource;
+use Aldhi88\StarterKit\Support\Cms\CmsTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -437,10 +437,10 @@ class CmsRepository implements CmsRepositoryInterface
             }
         }
         if (filled($filters['date_from'] ?? null)) {
-            $query->where($fields['updated_at'], '>=', Carbon::parse($filters['date_from'])->startOfDay());
+            $query->where($fields['updated_at'], '>=', CmsTime::tableBoundary($resource, $filters['date_from']));
         }
         if (filled($filters['date_to'] ?? null)) {
-            $query->where($fields['updated_at'], '<', Carbon::parse($filters['date_to'])->startOfDay()->addDay());
+            $query->where($fields['updated_at'], '<', CmsTime::tableBoundary($resource, $filters['date_to'], exclusiveEnd: true));
         }
 
         return $query;

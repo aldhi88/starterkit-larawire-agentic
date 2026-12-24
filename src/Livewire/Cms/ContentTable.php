@@ -255,7 +255,7 @@ class ContentTable extends PowerGridComponent
                     return '—';
                 }
 
-                return in_array($this->resource, ['posts', 'pages', 'post_categories', 'page_categories'], true)
+                return $this->cmsResource()->showsUpdatedAtInWib()
                     ? CmsTime::forTable($updatedAt)
                     : $updatedAt->format('d/m/Y H:i');
             });
@@ -306,7 +306,7 @@ class ContentTable extends PowerGridComponent
             $columns[] = Column::make('Waktu Terbit (WIB)', 'published_label', 'cms_contents.published_at')->sortable();
         }
 
-        $columns[] = Column::make(in_array($this->resource, ['posts', 'pages', 'post_categories', 'page_categories'], true) ? 'Diperbarui (WIB)' : 'Diperbarui', 'updated_label', $fields['updated_at'])->sortable();
+        $columns[] = Column::make($this->cmsResource()->showsUpdatedAtInWib() ? 'Diperbarui (WIB)' : 'Diperbarui', 'updated_label', $fields['updated_at'])->sortable();
 
         return $columns;
     }
@@ -343,13 +343,13 @@ class ContentTable extends PowerGridComponent
         }
 
         $dateField = $fields['updated_at'];
-        $filters[] = Filter::datepicker('updated_label', $dateField)->params(['mode' => 'range'])
-            ->builder(function (Builder $query, array $values) use ($dateField): Builder {
+        $filters[] = Filter::datepicker('updated_label', $dateField)->params(StarterTable::dateRange(withTime: false))
+            ->builder(function (Builder $query, array $values) use ($dateField, $resource): Builder {
                 if (filled($values['start'] ?? null)) {
-                    $query->where($dateField, '>=', Carbon::parse($values['start'])->startOfDay());
+                    $query->where($dateField, '>=', CmsTime::tableBoundary($resource, $values['start']));
                 }
                 if (filled($values['end'] ?? null)) {
-                    $query->where($dateField, '<', Carbon::parse($values['end'])->startOfDay()->addDay());
+                    $query->where($dateField, '<', CmsTime::tableBoundary($resource, $values['end'], exclusiveEnd: true));
                 }
 
                 return $query;
@@ -753,13 +753,6 @@ class ContentTable extends PowerGridComponent
     private function cmsResource(): CmsResource
     {
         return CmsResource::from($this->resource);
-    }
-
-    private function clearSelection(): void
-    {
-        $this->checkboxValues = [];
-        $this->checkboxAll = false;
-        $this->dispatch('pgBulkActions::clear', $this->tableName);
     }
 
     private function invalidTableState(string $message): void

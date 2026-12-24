@@ -72,6 +72,11 @@ enum CmsResource: string
         return $this === self::Galleries ? 'Album' : $this->label();
     }
 
+    public function showsUpdatedAtInWib(): bool
+    {
+        return in_array($this, [self::Posts, self::Pages, self::PostCategories, self::PageCategories], true);
+    }
+
     public function isContent(): bool
     {
         return in_array($this, [self::Posts, self::Pages, self::Cards], true);

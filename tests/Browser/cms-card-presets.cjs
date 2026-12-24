@@ -30,7 +30,7 @@ const assert = require('assert/strict');
                     for (const file of ['assets/starter/css/starter.css', ...css, 'assets/starter/vendor/quill/quill.snow.css', 'assets/starter/vendor/flatpickr/flatpickr.min.css', 'assets/starter/css/cms-workspace.css']) await page.addStyleTag({ path: path.join(host, 'public', file) });
                     await page.addStyleTag({ content: '[x-cloak]{display:none!important}' });
                     await page.evaluate(() => { window.livewireScriptConfig = { csrf: 'fixture', uri: '/livewire/update', moduleUrl: '/livewire/module', progressBar: 'data-no-progress-bar' }; });
-                    for (const file of ['assets/starter/vendor/quill/quill.js', 'assets/starter/vendor/flatpickr/flatpickr.min.js', 'assets/starter/js/cms-workspace.js']) await page.addScriptTag({ path: path.join(host, 'public', file) });
+                    for (const file of ['assets/starter/vendor/quill/quill.js', 'assets/starter/vendor/flatpickr/flatpickr.min.js', 'assets/starter/js/powergrid.js', 'assets/starter/js/cms-workspace.js']) await page.addScriptTag({ path: path.join(host, 'public', file) });
                     const livewire = fs.readFileSync('vendor/livewire/livewire/dist/livewire.esm.js', 'utf8').replace(/export \{[\s\S]*?\};/, 'window.Livewire=Livewire2; Livewire2.start();');
                     await page.addScriptTag({ content: '(()=>{' + livewire + '})()' });
                     const choose = async preset => {

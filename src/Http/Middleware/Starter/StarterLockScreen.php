@@ -30,16 +30,6 @@ class StarterLockScreen
             return $next($request);
         }
 
-        if (! $this->configs->boolean('security.lock_screen_enabled')) {
-            $request->session()->forget(['starter.locked', 'starter.lock.intended']);
-
-            if ($this->recordsUserActivity($request)) {
-                $request->session()->put('starter.last_activity_at', now()->timestamp);
-            }
-
-            return $next($request);
-        }
-
         if ($request->routeIs('starter.lock-screen', 'auth.logout')) {
             return $next($request);
         }
@@ -48,23 +38,25 @@ class StarterLockScreen
             return $this->lockedResponse($request);
         }
 
-        $lastActivityAt = (int) $request->session()->get('starter.last_activity_at', now()->timestamp);
-        $timeoutSeconds = max(60, min(86400, $this->configs->integer('security.lock_screen_timeout_minutes') * 60));
+        if ($this->configs->boolean('security.lock_screen_enabled')) {
+            $lastActivityAt = (int) $request->session()->get('starter.last_activity_at', now()->timestamp);
+            $timeoutSeconds = max(60, min(86400, $this->configs->integer('security.lock_screen_timeout_minutes') * 60));
 
-        if (now()->timestamp - $lastActivityAt >= $timeoutSeconds) {
-            $request->session()->put('starter.locked', true);
-            $this->auditLogs->recordSecurityEvent(
-                'auth.screen_locked',
-                'Layar dikunci otomatis',
-                target: $login,
-                actor: $login,
-                metadata: [
-                    'reason' => 'inactivity_timeout',
-                    'timeout_seconds' => $timeoutSeconds,
-                ],
-            );
+            if (now()->timestamp - $lastActivityAt >= $timeoutSeconds) {
+                $request->session()->put('starter.locked', true);
+                $this->auditLogs->recordSecurityEvent(
+                    'auth.screen_locked',
+                    'Layar dikunci otomatis',
+                    target: $login,
+                    actor: $login,
+                    metadata: [
+                        'reason' => 'inactivity_timeout',
+                        'timeout_seconds' => $timeoutSeconds,
+                    ],
+                );
 
-            return $this->lockedResponse($request, 'idle_timeout');
+                return $this->lockedResponse($request, 'idle_timeout');
+            }
         }
 
         if ($this->recordsUserActivity($request)) {

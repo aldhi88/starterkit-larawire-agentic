@@ -16,9 +16,7 @@
             <a href="{{ route('starter.logs.index') }}" class="dropdown-item" data-starter-navigate>@include('starter.templates.layouts.icon', ['name' => 'history', 'class' => 'me-3']) Log Aktivitas</a>
         @endif
         @includeIf('extensions.starter.profile-menu.index')
-        @if ($lockScreenEnabled ?? false)
-            <a href="{{ route('starter.lock-screen', ['manual' => 1]) }}" class="dropdown-item" data-starter-navigate>@include('starter.templates.layouts.icon', ['name' => 'lock', 'class' => 'me-3']) Kunci Layar</a>
-        @endif
+        <a href="{{ route('starter.lock-screen', ['manual' => 1]) }}" class="dropdown-item">@include('starter.templates.layouts.icon', ['name' => 'lock', 'class' => 'me-3']) Kunci Layar</a>
         <div class="dropdown-divider"></div>
         <form method="POST" action="{{ route('auth.logout') }}" data-starter-logout-form>@csrf<button class="dropdown-item text-danger" type="submit">@include('starter.templates.layouts.icon', ['name' => 'logout', 'class' => 'me-3']) Logout</button></form>
     </div>

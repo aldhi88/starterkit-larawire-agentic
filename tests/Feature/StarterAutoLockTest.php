@@ -2,8 +2,11 @@
 
 use Aldhi88\StarterKit\Http\Controllers\Starter\Auth\TouchSessionActivityController;
 use Aldhi88\StarterKit\Http\Middleware\Starter\StarterLockScreen;
+use Aldhi88\StarterKit\Livewire\Starter\Auth\LockScreen;
 use Aldhi88\StarterKit\Models\Starter\ClientLogin;
 use Aldhi88\StarterKit\Services\Starter\AuditLogService;
+use Aldhi88\StarterKit\Services\Starter\AuthenticatedLoginService;
+use Aldhi88\StarterKit\Services\Starter\NavigationAuthorizedRedirectService;
 use Aldhi88\StarterKit\Services\Starter\StarterConfigService;
 use Aldhi88\StarterKit\Support\Starter\StarterPaths;
 use Illuminate\Http\Request;
@@ -104,6 +107,69 @@ it('records automatic and manual screen locks for diagnosis', function (): void 
         ->toContain("request()->boolean('manual') => 'manual'")
         ->toContain("request()->query('reason') === 'idle_timeout' => 'inactivity_timeout'")
         ->toContain("'auth.screen_locked'");
+});
+
+it('locks manually and stays locked on refresh with automatic locking disabled', function (): void {
+    $login = new ClientLogin;
+    $authenticated = Mockery::mock(AuthenticatedLoginService::class);
+    $authenticated->shouldReceive('current')->andReturn($login);
+    $configs = Mockery::mock(StarterConfigService::class);
+    $configs->shouldReceive('boolean')->with('security.lock_screen_enabled')->andReturnFalse();
+    $redirects = Mockery::mock(NavigationAuthorizedRedirectService::class);
+    $redirects->shouldNotReceive('firstAuthorizedUrl');
+    $auditLogs = Mockery::mock(AuditLogService::class);
+    $auditLogs->shouldReceive('recordSecurityEvent')->once()->with(
+        'auth.screen_locked', 'Layar dikunci', $login, $login, ['reason' => 'manual'],
+    );
+
+    foreach ([['manual' => '1'], []] as $query) {
+        request()->query->replace($query);
+        $screen = new LockScreen;
+        $screen->boot($authenticated);
+        $screen->mount($configs, $redirects, $auditLogs);
+        expect(session('starter.locked'))->toBeTrue();
+    }
+});
+
+it('enforces a manual lock on pages, Livewire updates and heartbeats without the idle timer', function (): void {
+    config(['app.domain' => 'company.test', 'app.url' => 'https://company.test']);
+    Route::get('/lock-screen', fn () => null)->name('starter.lock-screen');
+    $request = autoLockRequest('https://company.test/settings', now()->subHour()->timestamp);
+    $request->session()->put('starter.locked', true);
+    $request->session()->put('starter.lock.intended', 'https://company.test/settings');
+    $configs = Mockery::mock(StarterConfigService::class);
+    $configs->shouldReceive('boolean')->with('security.lock_screen_enabled')->andReturnFalse();
+    $auditLogs = Mockery::mock(AuditLogService::class);
+    $auditLogs->shouldNotReceive('recordSecurityEvent');
+    $middleware = new StarterLockScreen($configs, $auditLogs);
+    $next = fn () => response('should-not-run');
+
+    $page = $middleware->handle($request, $next);
+    $request->headers->set('X-Livewire', '1');
+    $update = $middleware->handle($request, $next);
+    $heartbeat = (new TouchSessionActivityController($configs, $auditLogs))($request);
+
+    expect($page->getStatusCode())->toBe(302)
+        ->and($page->headers->get('Location'))->toContain('/lock-screen')
+        ->and($update->getStatusCode())->toBe(423)
+        ->and($heartbeat->getStatusCode())->toBe(423)
+        ->and($request->session()->get('starter.locked'))->toBeTrue()
+        ->and($request->session()->get('starter.lock.intended'))->toBe('https://company.test/settings');
+});
+
+it('skips idle locking for unlocked sessions when automatic locking is disabled', function (): void {
+    $request = autoLockRequest('/settings', now()->subDay()->timestamp);
+    $configs = Mockery::mock(StarterConfigService::class);
+    $configs->shouldReceive('boolean')->with('security.lock_screen_enabled')->andReturnFalse();
+    $auditLogs = Mockery::mock(AuditLogService::class);
+    $auditLogs->shouldNotReceive('recordSecurityEvent');
+    $middleware = new StarterLockScreen($configs, $auditLogs);
+
+    expect($middleware->handle($request, fn () => response('ok'))->getStatusCode())->toBe(200);
+    $request->session()->put('starter.last_activity_at', now()->subDay()->timestamp);
+    $heartbeat = (new TouchSessionActivityController($configs, $auditLogs))($request);
+    expect($heartbeat->getStatusCode())->toBe(204)
+        ->and($request->session()->has('starter.locked'))->toBeFalse();
 });
 
 it('lets the session activity endpoint refresh an active session', function (): void {
@@ -305,7 +371,7 @@ it('serializes passive polling and heartbeat after the timeout', function (): vo
     $request->headers->set('referer', 'https://company.test/settings');
     $login = $request->user();
     $configs = Mockery::mock(StarterConfigService::class);
-    $configs->shouldReceive('boolean')->twice()->with('security.lock_screen_enabled')->andReturnTrue();
+    $configs->shouldReceive('boolean')->once()->with('security.lock_screen_enabled')->andReturnTrue();
     $configs->shouldReceive('integer')->once()->with('security.lock_screen_timeout_minutes')->andReturn(15);
     $auditLogs = Mockery::mock(AuditLogService::class);
     $auditLogs->shouldReceive('recordSecurityEvent')->once()->with(

@@ -25,7 +25,7 @@
                     </span>
                     <span class="starter-switch-label">
                         <span class="starter-switch-title">Aktifkan Lock Screen Otomatis</span>
-                        <span class="dashcode-help-text">Aplikasi dikunci tanpa mengakhiri sesi login.</span>
+                        <span class="dashcode-help-text">Kunci Layar di menu akun tetap tersedia saat opsi ini dimatikan.</span>
                     </span>
                 </label>
             </div>
@@ -40,7 +40,7 @@
                         min="1"
                         max="1440"
                         wire:model.defer="securityForm.lock_screen_timeout_minutes"
-                        @disabled(! $securityForm['lock_screen_enabled'])
+                        x-bind:disabled="!$wire.securityForm.lock_screen_enabled"
                     >
                     <span class="absolute right-0 top-1/2 h-full -translate-y-1/2 border-none px-3 flex items-center justify-center">menit</span>
                 </div>

@@ -5,6 +5,24 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.1.5] - 2026-12-24
+
+### Fixed
+
+- Activity logs, last login and CMS filters use Indonesian calendars, local date formatting and the active dashboard font. Time filters use a 24-hour clock. CMS day filters omit time controls. Incomplete ranges revert to the last applied selection.
+- CMS filters and bulk selections respect the displayed WIB day on hosts using a different timezone.
+- The account menu always offers manual screen locking. Disabling the idle timer no longer releases a locked session.
+- CMS uses PowerGrid's built-in selection reset to avoid a method conflict.
+
+### Security
+
+- Require PowerGrid ^7.5.1 and rebuild its frontend assets. Update the development lock to Turbine 0.17.4 and CommonMark 2.11.2.
+
+### Upgrade
+
+- Run `composer update aldhi88/starterkit-larawire-agentic power-components/livewire-powergrid league/commonmark -w`, then `php artisan starter:sync` and `php artisan starter:views-status`. Merge changes to `templates/layouts/account-menu.blade.php` and `settings/security-settings.blade.php` in published views. Reload dashboard tabs to pick up the new assets.
+- No new migration or environment settings. Deploy the tested lockfile with `php artisan starter:deploy`. To roll back, restore the v2.1.4 lockfile, views and matching assets.
+
 ## [2.1.4] - 2026-12-20
 
 ### Changed

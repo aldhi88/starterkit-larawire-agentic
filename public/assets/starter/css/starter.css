@@ -888,6 +888,60 @@ tr:hover .starter-log-summary,
 .role-group-details .card-title { margin: 0; }
 .role-group-detail-list { display: grid; gap: .8rem; max-height: 16rem; overflow: auto; overflow-wrap: anywhere; }
 
+/* Flatpickr mounts its popup outside the themed application shell. */
+.flatpickr-calendar:is(.starter-range-calendar, .cms-publication-calendar) {
+    --calendar-accent: var(--tblr-primary, var(--bs-primary, #465ff1));
+    --calendar-ink: var(--tblr-body-color, var(--bs-body-color, #1e293b));
+    --calendar-paper: var(--tblr-bg-surface, var(--bs-body-bg, #fff));
+    --calendar-tint: color-mix(in srgb, var(--calendar-accent) 12%, var(--calendar-paper));
+    background: var(--calendar-paper);
+    color: var(--calendar-ink);
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    border-radius: .625rem;
+    box-shadow: 0 0 0 1px rgb(100 116 139 / 20%), 0 8px 24px rgb(15 23 42 / 14%);
+}
+:is(.starter-range-calendar, .cms-publication-calendar) :is(div, span, select, input, button) {
+    font-family: inherit;
+}
+:is(.starter-range-calendar, .cms-publication-calendar) :is(.flatpickr-months .flatpickr-month, .flatpickr-current-month .flatpickr-monthDropdown-months, .flatpickr-weekdays, span.flatpickr-weekday, .flatpickr-time input, .flatpickr-time .flatpickr-time-separator, .flatpickr-day) {
+    background: transparent;
+    color: inherit;
+}
+:is(.starter-range-calendar, .cms-publication-calendar) .flatpickr-current-month {
+    font-size: 15px;
+    font-weight: 600;
+}
+:is(.starter-range-calendar, .cms-publication-calendar) .flatpickr-current-month :is(select.flatpickr-monthDropdown-months, input.cur-year) { font-weight: 600; }
+:is(.starter-range-calendar, .cms-publication-calendar) .flatpickr-months :is(.flatpickr-next-month, .flatpickr-prev-month) { fill: currentColor; color: inherit; }
+:is(.starter-range-calendar, .cms-publication-calendar) span.flatpickr-weekday { font-family: inherit !important; font-size: 12px; font-weight: 600; opacity: .78; }
+:is(.starter-range-calendar, .cms-publication-calendar) .flatpickr-day:is(.prevMonthDay, .nextMonthDay, .flatpickr-disabled) { opacity: .48; }
+:is(.starter-range-calendar, .cms-publication-calendar) .flatpickr-day.today { border-color: var(--calendar-accent); }
+:is(.starter-range-calendar, .cms-publication-calendar) .flatpickr-day:is(:hover, :focus, .inRange) {
+    background: var(--calendar-tint);
+    border-color: var(--calendar-tint);
+    color: var(--calendar-ink);
+}
+.starter-range-calendar .flatpickr-day.inRange { box-shadow: -5px 0 0 var(--calendar-tint), 5px 0 0 var(--calendar-tint); }
+:is(.starter-range-calendar, .cms-publication-calendar) .flatpickr-day:is(.selected, .startRange, .endRange) {
+    background: var(--calendar-accent);
+    border-color: var(--calendar-accent);
+    color: #fff;
+    opacity: 1;
+}
+:is(.starter-range-calendar, .cms-publication-calendar) .flatpickr-time input:is(:hover, :focus) { background: var(--calendar-tint); }
+@media (max-height: 420px) {
+    .flatpickr-calendar:is(.starter-range-calendar, .cms-publication-calendar) {
+        max-height: calc(100dvh - 1rem);
+        overflow-y: auto;
+    }
+}
+.pg-container [x-data="pgFlatpickr"] input[type="hidden"] { display: none; }
+
+.pg-container [x-data="pgFlatpickr"] input.starter-date-range:not(:placeholder-shown) { min-width: 13rem; }
+.pg-container [x-data="pgFlatpickr"] input.starter-datetime-range:not(:placeholder-shown) { min-width: 19rem; }
+
 /* PowerGrid shares utility names with the dashboard themes. Keep table metrics local. */
 [data-starter-theme="dashcode"] .pg-container .pg-table,
 [data-starter-theme="dashcode"] [data-starter-region="section-header"] .card-title + p {

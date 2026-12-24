@@ -30,12 +30,6 @@
 [data-cms-tabler-post-form] .form-label { font-weight:600; }
 [data-cms-tabler-post-form] .form-hint,[data-cms-tabler-post-form] .card-subtitle,[data-cms-tabler-post-form] .cms-editor-status { font-size:.75rem;line-height:1.5; }
 [data-cms-tabler-post-form] [data-cms-publish-input] { cursor:pointer;background-color:var(--tblr-bg-forms,var(--tblr-bg-surface,#fff)); }
-.cms-publication-calendar { font-family:inherit;background:var(--tblr-bg-surface,#fff);color:var(--tblr-body-color,#182433);border:1px solid var(--tblr-border-color,#dce1e7);border-radius:.5rem;box-shadow:0 .5rem 1.5rem rgba(24,36,51,.15); }
-.cms-publication-calendar .flatpickr-months,.cms-publication-calendar .flatpickr-month,.cms-publication-calendar .flatpickr-current-month .flatpickr-monthDropdown-months,.cms-publication-calendar .flatpickr-weekdays,.cms-publication-calendar span.flatpickr-weekday { background:transparent;color:inherit;fill:currentColor; }
-.cms-publication-calendar .flatpickr-day,.cms-publication-calendar .flatpickr-time input { color:inherit; }
-.cms-publication-calendar .flatpickr-day.prevMonthDay,.cms-publication-calendar .flatpickr-day.nextMonthDay { opacity:.45; }
-.cms-publication-calendar .flatpickr-day.selected { background:var(--tblr-primary,#206bc4);border-color:var(--tblr-primary,#206bc4);color:var(--tblr-primary-fg,#fff); }
-.cms-publication-calendar .flatpickr-day:hover { border-color:var(--tblr-border-color,#dce1e7); }
 .cms-publication-calendar-footer { display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.65rem .75rem;border-top:1px solid var(--tblr-border-color,#dce1e7); }
 .cms-publication-calendar-footer span { font-size:.75rem;color:var(--tblr-secondary-color,#667382); }
 [data-cms-tabler-post-form] .cms-editor .ql-toolbar .ql-cms-media { width:36px;height:34px;padding:5px;color:var(--tblr-primary,#206bc4); }

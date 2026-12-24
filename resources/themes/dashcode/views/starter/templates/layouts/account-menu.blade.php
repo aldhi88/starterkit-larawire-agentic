@@ -23,12 +23,10 @@
         @endif
         @includeIf('extensions.starter.profile-menu.index')
         <div class="starter-dropdown-divider"></div>
-        @if ($lockScreenEnabled ?? false)
-            <a href="{{ route('starter.lock-screen', ['manual' => 1]) }}" class="starter-dropdown-item" data-starter-navigate>
-                @include('starter.templates.layouts.icon', ['name' => 'lock'])
-                Kunci Layar
-            </a>
-        @endif
+        <a href="{{ route('starter.lock-screen', ['manual' => 1]) }}" class="starter-dropdown-item">
+            @include('starter.templates.layouts.icon', ['name' => 'lock'])
+            Kunci Layar
+        </a>
         <form method="POST" action="{{ route('auth.logout') }}" data-starter-logout-form>
             @csrf
             <button type="submit" class="starter-dropdown-item starter-dropdown-danger">

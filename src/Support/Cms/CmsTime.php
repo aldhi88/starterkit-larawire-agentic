@@ -58,6 +58,16 @@ class CmsTime
         return Carbon::instance($date)->timezone(self::timezone())->format('Y-m-d\TH:i');
     }
 
+    // Filter dates are calendar days in the column's displayed timezone.
+    public static function tableBoundary(CmsResource $resource, string $date, bool $exclusiveEnd = false): Carbon
+    {
+        $appTimezone = (string) config('app.timezone', 'UTC');
+        $day = Carbon::parse($date)->format('Y-m-d');
+        $start = Carbon::parse($day, $resource->showsUpdatedAtInWib() ? self::timezone() : $appTimezone)->startOfDay();
+
+        return ($exclusiveEnd ? $start->addDay() : $start)->setTimezone($appTimezone);
+    }
+
     public static function forTable(DateTimeInterface $date): string
     {
         return Carbon::instance($date)->timezone(self::timezone())->format('d/m/Y H:i');

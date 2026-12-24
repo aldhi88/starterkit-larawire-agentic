@@ -1338,6 +1338,16 @@ window.StarterTemplate = Object.assign(window.StarterTemplate || {}, {
             this.updateAccountSummary(event.detail || {});
         });
 
+        document.addEventListener('starter-auto-lock-updated', (event) => {
+            const enabled = document.querySelector('meta[name="starter-lock-screen-enabled"]');
+            const timeout = document.querySelector('meta[name="starter-lock-screen-timeout"]');
+            if (! enabled || ! timeout) return;
+
+            enabled.content = event.detail.enabled ? '1' : '0';
+            timeout.content = String(event.detail.timeoutSeconds);
+            this.configureAutoLock(true);
+        });
+
         document.addEventListener('starter-notification-sound-updated', (event) => {
             const target = document.querySelector('[data-starter-notification-audio]');
             if (! target) return;

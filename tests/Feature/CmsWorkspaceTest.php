@@ -382,6 +382,21 @@ it('requires explicit permanent deletion confirmation and applies filtered archi
     expect(Content::withTrashed()->find($draft->id))->toBeNull();
 });
 
+it('filters posts and counts bulk targets using the displayed WIB day on a UTC host', function (): void {
+    cmsWorkspaceTheme('tabler');
+    config(['app.timezone' => 'UTC']);
+    foreach (['Before midnight' => '2026-10-24 16:59:59', 'First minute' => '2026-10-24 17:00:00', 'Last minute' => '2026-10-25 16:59:59', 'Next midnight' => '2026-10-25 17:00:00'] as $title => $timestamp) {
+        $post = $this->cmsManager->save($this->cmsActor, CmsResource::Posts, ['title' => $title, 'status' => 'draft']);
+        Content::whereKey($post->id)->update(['updated_at' => $timestamp]);
+    }
+
+    Livewire::test(ContentTable::class, ['resource' => 'posts'])
+        ->call('datePickerChanged', 'cms_contents.updated_at', ['2026-10-25', '2026-10-25'], '2026-10-25', 'Diperbarui (WIB)', 'date', 'UTC', 'Y-m-d')
+        ->assertSee('First minute')->assertSee('Last minute')
+        ->assertDontSee('Before midnight')->assertDontSee('Next midnight')
+        ->call('prepareBulkAction', 'archive', true)->assertSet('pendingCount', 2);
+});
+
 it('uses the real PowerGrid date event state for inclusive filtered actions', function (): void {
     cmsWorkspaceTheme('tabler');
     $inside = $this->cmsManager->save($this->cmsActor, CmsResource::Cards, ['name' => 'Inside Range', 'status' => 'draft']);

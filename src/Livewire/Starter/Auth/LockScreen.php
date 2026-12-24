@@ -36,9 +36,14 @@ class LockScreen extends Component
     ) {
         $login = $this->login();
 
-        if (! $configs->boolean('security.lock_screen_enabled')) {
-            $this->clearLockState();
+        $wasLocked = (bool) session()->get('starter.locked', false);
+        $reason = match (true) {
+            request()->boolean('manual') => 'manual',
+            request()->query('reason') === 'idle_timeout' => 'inactivity_timeout',
+            default => 'direct',
+        };
 
+        if (! $wasLocked && $reason !== 'manual' && ! $configs->boolean('security.lock_screen_enabled')) {
             return $this->redirect(
                 $redirects->firstAuthorizedUrl($login),
             );
@@ -54,16 +59,8 @@ class LockScreen extends Component
             session()->put('starter.lock.intended', $redirect);
         }
 
-        $wasLocked = (bool) session()->get('starter.locked', false);
-
-        session()->put('starter.locked', true);
-
         if (! $wasLocked) {
-            $reason = match (true) {
-                request()->boolean('manual') => 'manual',
-                request()->query('reason') === 'idle_timeout' => 'inactivity_timeout',
-                default => 'direct',
-            };
+            session()->put('starter.locked', true);
 
             $auditLogs->recordSecurityEvent(
                 'auth.screen_locked',
