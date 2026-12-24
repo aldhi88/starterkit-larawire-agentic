@@ -5,6 +5,18 @@ follows Keep a Changelog and releases follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [2.1.6] - 2026-12-24
+
+### Fixed
+
+- DashCode now uses its semi-dark sidebar for vertical navigation on desktop and mobile, and Tabler uses its native dark surface instead of the previous fixed color. Vuexy retains its native semi-dark menu. The header, workspace and horizontal menus retain their existing colors.
+- Improved bundled logo contrast on dark vertical sidebars without recoloring uploaded company logos.
+
+### Upgrade
+
+- Run `composer update aldhi88/starterkit-larawire-agentic`, `php artisan starter:sync` and `php artisan starter:views-status`. Merge any DashCode or Tabler override of `templates/layouts/navigation/vertical.blade.php` to pick up the sidebar changes.
+- No new migration or environment settings. Deploy the tested lockfile with `php artisan starter:deploy`. To roll back, restore the v2.1.5 lockfile, matching assets and vertical view.
+
 ## [2.1.5] - 2026-12-24
 
 ### Fixed

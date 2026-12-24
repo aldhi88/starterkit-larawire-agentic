@@ -216,6 +216,8 @@ Starterkit menyediakan theme dengan layout `vertical` dan `horizontal`:
 | DashCode | Komersial | Lisensi dikelola owner untuk project internal tim |
 | Vuexy 3.0.0 | Komersial, lokal/privat | Penggunaan pribadi/internal berlisensi; package dan browser matrix terverifikasi |
 
+Layout `vertical` memakai sidebar kiri gelap secara bawaan, termasuk saat menu dibuka di ponsel. Area konten dan layout `horizontal` tetap mengikuti tema masing-masing. Jika proyek DashCode atau Tabler memiliki salinan lokal `templates/layouts/navigation/vertical.blade.php`, periksa `php artisan starter:views-status` dan gabungkan perubahan sidebar dari paket.
+
 Pilihan disimpan di environment:
 
 ```dotenv

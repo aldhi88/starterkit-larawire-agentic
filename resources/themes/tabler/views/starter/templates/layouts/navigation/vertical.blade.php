@@ -1,4 +1,4 @@
-<aside class="navbar navbar-vertical navbar-expand-lg starter-header-overlay-owner" data-bs-theme="dark" data-starter-brand-surface="dark">
+<aside class="navbar navbar-vertical navbar-expand-lg starter-header-overlay-owner" data-bs-theme="dark" data-starter-brand-surface="dark" style="--tblr-navbar-bg: var(--tblr-bg-surface)">
     <div class="container-fluid">
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#starter-sidebar-menu" aria-controls="starter-sidebar-menu" aria-expanded="false" aria-label="Buka atau tutup navigasi">
             <span class="navbar-toggler-icon"></span>

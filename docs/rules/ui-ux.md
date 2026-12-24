@@ -135,6 +135,8 @@ acceptance matrix for a new or audited theme are mandatory in
 
 The active template is selected by `STARTER_THEME`; the application navigation layout is selected only by `STARTER_LAYOUT`. Every theme owns its layout-to-view mapping and must register existing Blade views for the shared `vertical` and `horizontal` layout contract. Every registered theme must preserve the same shell features and responsive behavior in both layouts. Do not add per-layout environment keys.
 
+Vertical navigation defaults to a dark sidebar on desktop and mobile. Scope the theme's dark variant to the sidebar so the header, workspace and horizontal layout retain their own styles. Verify readable labels, focus, active items, nested menus and the bundled wordmark. Preserve uploaded company logo colors.
+
 Each theme owns its navigation partials, theme CSS, JavaScript adapter, icons, auth/error shell, and PowerGrid adapter. `public/assets/starter/` must remain theme-neutral; never place a vendor selector, utility, token, or variable there. Shared runtime interactions use `data-starter-*` contracts and delegate vendor-specific collapse/dropdown lifecycle work to `window.StarterThemeAdapter` supplied by the active theme.
 
 The page-navigation loader is the deliberate universal visual exception. Every

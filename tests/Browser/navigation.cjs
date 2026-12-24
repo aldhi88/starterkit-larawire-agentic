@@ -36,6 +36,53 @@ const server = createServer((req, res) => {
     }
 });
 
+// Compare the integrated sidebar with the installed template alone, without
+// starter styles, theme adapters or inline overrides. Restore before testing layout.
+async function checkNativeSidebar(page, theme) {
+    const nativePath = {
+        dashcode: '/assets/dashcode/css/app.css',
+        tabler: '/assets/tabler/dist/css/tabler.min.css',
+        vuexy: '/assets/vuexy/vendor/css/core.css',
+    }[theme];
+    const colors = await page.locator('aside').first().evaluate((sidebar, path) => {
+        const background = () => getComputedStyle(sidebar).backgroundColor;
+        const actual = background();
+        const sheets = [...document.styleSheets].filter(sheet => !sheet.disabled);
+        const original = sheets.find(sheet => sheet.href && new URL(sheet.href).pathname === path);
+        if (!original) throw new Error('Missing template stylesheet: ' + path);
+        const overrides = sheets.filter(sheet => sheet !== original);
+        const style = sidebar.getAttribute('style');
+        try {
+            overrides.forEach(sheet => { sheet.disabled = true; });
+            sidebar.removeAttribute('style');
+            return [actual, background()];
+        } finally {
+            if (style !== null) sidebar.setAttribute('style', style);
+            overrides.forEach(sheet => { sheet.disabled = false; });
+        }
+    }, nativePath);
+    assert.equal(colors[0], colors[1], 'Sidebar must use the original theme background');
+}
+
+async function checkVerticalSidebar(page) {
+    const metrics = await page.locator('aside').first().evaluate(sidebar => {
+        const rgb = color => color.match(/[0-9.]+/g).map(Number);
+        const luminance = channels => channels.slice(0, 3).reduce((sum, channel, i) => {
+            const c = channel / 255;
+            return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        }, 0);
+        const bg = rgb(getComputedStyle(sidebar).backgroundColor);
+        const link = sidebar.querySelector('[data-starter-menu-item] :is(summary, [data-vuexy-submenu])');
+        const fg = rgb(getComputedStyle(link).color);
+        const alpha = fg[3] ?? 1;
+        const text = fg.slice(0, 3).map((c, i) => c * alpha + bg[i] * (1 - alpha));
+        return { opaque: (bg[3] ?? 1) === 1, luminance: luminance(bg), contrast: (luminance(text) + .05) / (luminance(bg) + .05) };
+    });
+    assert(metrics.opaque && metrics.luminance < .1, 'Vertical navigation must default to a dark background');
+    assert(metrics.contrast >= 4.5, 'Vertical navigation text must contrast with the sidebar');
+    assert.equal(await page.locator('aside [data-starter-brand-logo]:visible').count(), 1, 'Sidebar must show one logo');
+}
+
 (async () => {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     origin = `http://127.0.0.1:${server.address().port}`;
@@ -61,6 +108,8 @@ const server = createServer((req, res) => {
                                 await page.evaluate(() => document.fonts.ready);
                                 const desktopMenu = layout === 'horizontal' && width >= (theme === 'dashcode' ? 1280 : theme === 'vuexy' ? 1200 : 768);
                                 const selector = theme === 'dashcode' ? '.main-menu > ul' : theme === 'tabler' ? '#starter-horizontal-menu > .navbar-nav' : '.menu-horizontal .menu-inner';
+                                if (layout === 'vertical' && length === 'short' && width === 1920) await checkNativeSidebar(page, theme);
+                                if (layout === 'vertical' && width >= 1280) await checkVerticalSidebar(page);
                                 if (desktopMenu) {
                                     const metrics = await page.locator(selector).evaluate((menu) => {
                                         const items = [...menu.children].filter(item => getComputedStyle(item).display !== 'none');
@@ -120,6 +169,7 @@ const server = createServer((req, res) => {
                                         const childBox = await submenu.boundingBox();
                                         assert(childBox.x >= 0 && childBox.x + childBox.width <= width + 1, 'Mobile submenu spills horizontally');
                                     }
+                                    if (layout === 'vertical') await checkVerticalSidebar(page);
                                     await page.keyboard.press('Escape');
                                     if (theme === 'vuexy') {
                                         const closed = await page.locator('#layout-menu').boundingBox();

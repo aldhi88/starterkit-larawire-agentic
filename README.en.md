@@ -213,6 +213,8 @@ Starterkit includes themes with `vertical` and `horizontal` layouts:
 | DashCode | Commercial | License managed by the owner for internal team projects |
 | Vuexy 3.0.0 | Commercial, local/private | Licensed personal/internal use; package and browser matrix verified |
 
+The `vertical` layout uses a dark sidebar by default, including the mobile drawer. The workspace and `horizontal` layout retain their theme styles. If your DashCode or Tabler project has a local copy of `templates/layouts/navigation/vertical.blade.php`, run `php artisan starter:views-status` and merge the sidebar changes from the package.
+
 The selection is stored in the environment:
 
 ```dotenv

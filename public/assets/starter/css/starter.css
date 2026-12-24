@@ -16,6 +16,11 @@
     flex-shrink: 0;
 }
 
+/* Brighten only the bundled wordmark on dark sidebars, never an uploaded logo. */
+[data-starter-layout="vertical"] [data-starter-brand-surface="dark"] [data-starter-brand-logo]:not([data-company-logo]) {
+    filter: brightness(1.85);
+}
+
 .starter-client-logo-preview.starter-favicon-preview {
     block-size: 5rem;
     inline-size: 5rem;
